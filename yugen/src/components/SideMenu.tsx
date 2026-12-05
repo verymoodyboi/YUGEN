@@ -233,16 +233,30 @@ function SideMenu({
         </button>
       )}
 
+      {/* Container has no background. While closed it is `invisible`, so no
+          full-screen fixed element is left on the page for Safari to sample or
+          composite (a dimmed, blurred, full-screen layer left behind is what
+          made the page look cropped after opening the menu). */}
       <div
-        className={`fixed inset-0 z-[9999] bg-black/40 backdrop-blur-[1px] transition-opacity duration-300 ease-in-out
-    ${open ? "opacity-100 visible" : "opacity-0 pointer-events-none"}`}
-        onClick={(e) => {
-          if (e.target === e.currentTarget) setOpen(false);
-        }}
+        aria-hidden={!open}
+        className={`fixed inset-0 z-[9999] transition-[visibility] duration-300 ${
+          open ? "visible" : "invisible pointer-events-none"
+        }`}
       >
+        {/* Dim layer: oversized vertically so it also covers the strips under
+            the status bar / toolbar. No backdrop-blur (it renders unreliably
+            near the safe areas on iOS). touch-none stops scroll gestures from
+            reaching the page behind. */}
         <div
-          className={`absolute top-0 left-0 h-full w-64 bg-surface text-foreground pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]
-      border-r border-border shadow-2xl transform transition-transform duration-300 ease-in-out
+          className={`absolute inset-x-0 -top-24 -bottom-24 bg-black/40 touch-none transition-opacity duration-300 ease-in-out ${
+            open ? "opacity-100" : "opacity-0"
+          }`}
+          onClick={() => setOpen(false)}
+        />
+
+        <div
+          className={`absolute inset-y-0 left-0 w-64 bg-surface text-foreground pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]
+      border-r border-border shadow-2xl transform transition-transform duration-300 ease-in-out overscroll-contain
       ${open ? "translate-x-0" : "-translate-x-full"}`}
           onClick={(e) => e.stopPropagation()}
         >
