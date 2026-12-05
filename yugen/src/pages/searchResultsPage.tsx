@@ -34,7 +34,7 @@ const SearchPage: React.FC = () => {
   }) =>
     items.length > 0 && (
       <div className="mb-10 w-full max-w-full overflow-x-hidden">
-        <h3 className="font-freckle text-2xl border-b-2 border-emerald-950 mb-4 px-4">
+        <h3 className="text-xl font-semibold tracking-tight mb-4 px-4">
           {title}
         </h3>
 
@@ -67,8 +67,8 @@ const SearchPage: React.FC = () => {
   return (
     <>
       <div className="w-full max-w-full overflow-x-hidden p-4">
-        <h2 className="font-freckle text-3xl mb-6 text-emerald-950 dark:text-emerald-50">
-          Search results for: <span className="italic">{query}</span>
+        <h2 className="text-2xl font-semibold tracking-tight mb-6 text-foreground">
+          Search results for: <span className="text-brand">{query}</span>
         </h2>
 
         <Section
@@ -107,9 +107,7 @@ const SearchPage: React.FC = () => {
           accounts.length === 0 &&
           playlists.length === 0 &&
           suggestions.length === 0 && (
-            <p className="text-center text-emerald-950  font-freckle text-lg">
-              No results found.
-            </p>
+            <p className="text-center text-sm text-muted">No results found.</p>
           )}
 
         {(filmsQuery.isLoading ||

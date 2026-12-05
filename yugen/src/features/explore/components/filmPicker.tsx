@@ -13,6 +13,11 @@ const SLOT_H = 270;
 const SLOT_GAP = 24;
 const SLOT_TOTAL = SLOT_W + SLOT_GAP;
 
+// Shared look for buttons (tokens come from App.css)
+const FOCUS =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+const secondaryBtn = `flex items-center gap-2 px-5 py-2.5 rounded-md border border-border bg-background text-foreground text-sm font-medium hover:bg-surface-2 transition-colors ${FOCUS}`;
+
 const FilmPicker: React.FC<any> = () => {
   const navigate = useNavigate();
   const { films, loading, error, refetch } = useRandomFilm();
@@ -115,40 +120,42 @@ const FilmPicker: React.FC<any> = () => {
   const hasSelectedFilm = selectedFilm !== null;
 
   return (
-    <div className="min-h-screen  text-emerald-950 font-freckle py-12 relative z-10">
+    <div className="min-h-screen text-foreground py-12 relative z-10">
+      {/* The reel is a film strip, so it stays dark in both themes. Its colors
+          are fixed on purpose and don't follow the tokens. */}
       <div
         ref={containerRef}
-        className="relative w-full overflow-hidden rounded-2xl border-4 border-emerald-950 bg-emerald-950/50 shadow-[inset_0_20px_30px_rgba(0,0,0,0.3),0_6px_20px_rgba(0,0,0,0.2)] h-[342px]"
+        className="relative w-full overflow-hidden rounded-xl border border-border bg-zinc-950 shadow-lg h-[342px]"
       >
-        <div className="absolute left-0 top-0 h-full w-[60px] bg-emerald-950 border-r-4 border-emerald-950 z-100 flex flex-col justify-between py-3 px-3 z-10">
+        <div className="absolute left-0 top-0 h-full w-[60px] bg-zinc-900 border-r border-white/10 z-100 flex flex-col justify-between py-3 px-3 z-10">
           {Array.from({ length: 8 }).map((_, i) => (
             <div
               key={`l-${i}`}
-              className="w-5 h-4 bg-emerald-50 rounded-sm mx-auto opacity-90"
+              className="w-5 h-4 bg-zinc-700 rounded-sm mx-auto"
             />
           ))}
         </div>
-        <div className="absolute right-0 z-100 top-0 h-full w-[60px] bg-emerald-950 border-l-4 border-emerald-950 flex flex-col justify-between py-3 px-3 z-10">
+        <div className="absolute right-0 z-100 top-0 h-full w-[60px] bg-zinc-900 border-l border-white/10 flex flex-col justify-between py-3 px-3 z-10">
           {Array.from({ length: 8 }).map((_, i) => (
             <div
               key={`r-${i}`}
-              className="w-5 h-4 bg-emerald-50 rounded-sm mx-auto opacity-90"
+              className="w-5 h-4 bg-zinc-700 rounded-sm mx-auto"
             />
           ))}
         </div>
-        <div className="absolute left-0 top-0 h-full w-[160px] bg-gradient-to-r from-emerald-950 via-emerald-950/90 to-transparent z-20 pointer-events-none" />
-        <div className="absolute right-0 top-0 h-full w-[160px] bg-gradient-to-l from-emerald-950 via-emerald-950/90 to-transparent z-20 pointer-events-none" />
+        <div className="absolute left-0 top-0 h-full w-[160px] bg-gradient-to-r from-zinc-950 via-zinc-950/90 to-transparent z-20 pointer-events-none" />
+        <div className="absolute right-0 top-0 h-full w-[160px] bg-gradient-to-l from-zinc-950 via-zinc-950/90 to-transparent z-20 pointer-events-none" />
 
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none w-[180px] h-[270px] border-5  border-emerald-50 rounded-md" />
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none w-[180px] h-[270px] border-2 border-emerald-400 rounded-md" />
 
         <motion.div
           key="question-mark"
           initial={{ opacity: 0.7 }}
           animate={{ opacity: selectedGlobalIndex === null ? 1 : 0 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-30 flex items-center justify-center w-[180px] h-[270px] border-2 border-emerald-950 rounded-md bg-emerald-50/50 shadow-inner pointer-events-none"
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-30 flex items-center justify-center w-[180px] h-[270px] border border-white/20 rounded-md bg-white/10 pointer-events-none"
         >
-          <span className="text-7xl text-emerald-950 select-none">?</span>
+          <span className="text-7xl text-white/80 select-none">?</span>
         </motion.div>
 
         <motion.div
@@ -178,7 +185,7 @@ const FilmPicker: React.FC<any> = () => {
                 className="flex-none"
                 style={{ width: SLOT_TOTAL }}
               >
-                <div className="relative mx-auto w-[180px] h-[270px] rounded-md overflow-hidden border-2 border-emerald-950 bg-black shadow-inner transition-all duration-500 ease-out">
+                <div className="relative mx-auto w-[180px] h-[270px] rounded-md overflow-hidden border border-white/10 bg-black transition-all duration-500 ease-out">
                   <img
                     src={posterUrl}
                     alt={film.film_title}
@@ -193,7 +200,7 @@ const FilmPicker: React.FC<any> = () => {
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.25 }}
-                      className="absolute inset-0 bg-emerald-950/90 text-emerald-50 flex flex-col items-center justify-center px-3 text-center"
+                      className="absolute inset-0 bg-black/85 text-white flex flex-col items-center justify-center px-3 text-center"
                     >
                       <h3 className="text-lg font-semibold mb-1">
                         {film.film_title}
@@ -201,7 +208,7 @@ const FilmPicker: React.FC<any> = () => {
                       <div className="flex items-center gap-2 text-sm mb-1">
                         <FiStar /> <span>{film.avg_rating}</span>
                       </div>
-                      <div className="text-xs opacity-90">
+                      <div className="text-xs text-white/70">
                         {film.country} • {film.film_duration}
                       </div>
                     </motion.div>
@@ -221,24 +228,21 @@ const FilmPicker: React.FC<any> = () => {
         />
       </div>
 
-      <div className="mt-6 flex items-center gap-4">
+      <div className="mt-6 flex items-center gap-3">
         <button
           onClick={() => roll()}
           disabled={isRolling || disabledRoll}
-          className={`flex items-center gap-2 px-6 py-3 rounded-lg border-4 border-emerald-950 shadow-[6px_6px_0_0_#064e3b] transition-transform ${
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-md text-sm font-medium transition-colors ${FOCUS} ${
             isRolling || disabledRoll
-              ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-              : "bg-emerald-950 text-emerald-50 hover:scale-105"
+              ? "bg-surface-2 text-muted cursor-not-allowed"
+              : "bg-brand text-brand-foreground hover:bg-brand/90"
           }`}
         >
           <FiPlay />
-          Roll Film
+          Roll film
         </button>
 
-        <button
-          onClick={() => reset()}
-          className="flex items-center gap-2 px-5 py-3 rounded-lg border-2 border-emerald-950 bg-emerald-50 hover:scale-105"
-        >
+        <button onClick={() => reset()} className={secondaryBtn}>
           <FiRefreshCw /> Reset
         </button>
       </div>
@@ -246,7 +250,7 @@ const FilmPicker: React.FC<any> = () => {
       {showModal && selectedFilm && (
         <div className="fixed inset-0 z-10000 flex items-center justify-center">
           <div
-            className="absolute inset-0 bg-black/40"
+            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
             onClick={() => setShowModal(false)}
           />
           <motion.div
@@ -255,17 +259,23 @@ const FilmPicker: React.FC<any> = () => {
             transition={{ duration: 0.28 }}
             className="relative z-50 max-w-4xl w-full mx-6"
           >
-            <div className="bg-emerald-50 rounded-2xl p-6 border-4 border-emerald-950 shadow-[12px_12px_0_0_#064e3b] max-h-[90vh] hidden-scrollbar overflow-y-auto">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={selectedFilm.film_title}
+              className="bg-background text-foreground rounded-xl p-6 border border-border shadow-2xl max-h-[90vh] hidden-scrollbar overflow-y-auto"
+            >
               <button
                 onClick={(e) => {
                   setShowModal(false);
                 }}
-                className="absolute top-3 right-3 w-8 h-8 flex items-center justify-center text-emerald-950 font-bold text-[23px] rounded-full bg-emerald-50 border-2 border-emerald-950 hover:bg-emerald-100 transition"
+                aria-label="Close"
+                className={`absolute top-3 right-3 w-8 h-8 flex items-center justify-center text-muted hover:text-foreground text-2xl leading-none rounded-full hover:bg-surface-2 transition-colors ${FOCUS}`}
               >
                 ×
               </button>
               <div className="flex flex-col md:flex-row gap-6 items-start">
-                <div className="flex-shrink-0 rounded-md overflow-hidden border-4 border-emerald-950 w-[288px] h-[432px]">
+                <div className="flex-shrink-0 rounded-md overflow-hidden border border-border w-[288px] h-[432px]">
                   <img
                     src={
                       selectedFilm.poster_path
@@ -277,11 +287,11 @@ const FilmPicker: React.FC<any> = () => {
                   />
                 </div>
                 <div className="flex-1">
-                  <h2 className="text-3xl font-bold mb-2">
+                  <h2 className="text-2xl font-semibold tracking-tight mb-2">
                     {selectedFilm.film_title}
                   </h2>
-                  <div className="flex items-center gap-4 text-sm mb-3">
-                    <span className="italic">{selectedFilm.country}</span>
+                  <div className="flex items-center gap-4 text-sm text-muted mb-3">
+                    <span>{selectedFilm.country}</span>
                     <span>• {selectedFilm.film_duration}</span>
                     <span className="flex items-center gap-1">
                       <FiStar /> {selectedFilm.avg_rating}
@@ -291,12 +301,12 @@ const FilmPicker: React.FC<any> = () => {
                       <>{() => {}}</>
                     </span>
                   </div>
-                  <p className="mb-3 text-sm text-emerald-900">
+                  <p className="mb-3 text-sm text-foreground/80">
                     {selectedFilm.thesis}
                   </p>
                   {hasSelectedFilm && uploader.username && (
                     <div
-                      className="hover:scale-105 flex items-center gap-1 w-[50%] cursor-pointer mb-3"
+                      className="hover:opacity-80 transition-opacity flex items-center gap-1 w-[50%] cursor-pointer mb-3"
                       onClick={(e) => {
                         e.stopPropagation();
                         navigate(
@@ -317,7 +327,7 @@ const FilmPicker: React.FC<any> = () => {
                           className="w-5 h-5 rounded-full object-cover"
                         />
                       ) : (
-                        <div className="w-5 h-5 rounded-full bg-emerald-700" />
+                        <div className="w-5 h-5 rounded-full bg-surface-2" />
                       )}
 
                       <span className="text-[11px]">
@@ -331,7 +341,7 @@ const FilmPicker: React.FC<any> = () => {
                     {selectedFilm.film_genre?.map((g: string) => (
                       <span
                         key={g}
-                        className="px-3 py-1 rounded-full border border-emerald-950 text-xs"
+                        className="px-2.5 py-0.5 rounded-full border border-border text-xs text-muted"
                       >
                         {g}
                       </span>
@@ -346,13 +356,13 @@ const FilmPicker: React.FC<any> = () => {
                           )}`,
                         );
                       }}
-                      className="px-5 py-2 rounded-lg bg-emerald-950 text-emerald-50 border-4 border-emerald-950 hover:scale-105 transition-transform"
+                      className={`px-4 py-2 rounded-md bg-brand text-brand-foreground text-sm font-medium hover:bg-brand/90 transition-colors ${FOCUS}`}
                     >
-                      Watch Film
+                      Watch film
                     </button>
                     <button
                       onClick={() => setShowModal(false)}
-                      className="px-5 py-2 rounded-lg border-2 border-emerald-950 hover:scale-105 transition-transform"
+                      className={`px-4 py-2 rounded-md border border-border bg-background text-foreground text-sm font-medium hover:bg-surface-2 transition-colors ${FOCUS}`}
                     >
                       Close
                     </button>

@@ -18,6 +18,14 @@ import {
   Handshake,
 } from "lucide-react";
 
+// Underline tabs (tokens come from App.css)
+const tabClass = (active: boolean) =>
+  `-mb-px border-b-2 px-1 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+    active
+      ? "border-brand text-foreground"
+      : "border-transparent text-muted hover:text-foreground"
+  }`;
+
 const PokesPage: React.FC = () => {
   const { getAccessToken } = useAuth();
   const navigate = useNavigate();
@@ -68,8 +76,8 @@ const PokesPage: React.FC = () => {
       return {
         label: "Matched",
         icon: CheckCircle,
-        card: "bg-emerald-100 border-emerald-700 shadow-[0_0_10px_rgba(16,185,129,0.25)]",
-        badge: "bg-emerald-700 text-white",
+        card: "bg-brand-soft border-brand/40",
+        badge: "bg-brand text-brand-foreground",
       };
     }
 
@@ -77,7 +85,7 @@ const PokesPage: React.FC = () => {
       return {
         label: "Declined",
         icon: XCircle,
-        card: "bg-red-50 border-red-600",
+        card: "bg-red-50 border-red-200 dark:bg-red-500/10 dark:border-red-500/30",
         badge: "bg-red-600 text-white",
       };
     }
@@ -86,8 +94,8 @@ const PokesPage: React.FC = () => {
       return {
         label: "Sent",
         icon: Send,
-        card: "bg-emerald-50 border-emerald-300",
-        badge: "bg-emerald-600 text-white",
+        card: "bg-surface border-border",
+        badge: "bg-surface-2 text-foreground",
       };
     }
 
@@ -95,22 +103,22 @@ const PokesPage: React.FC = () => {
       return {
         label: "New",
         icon: Sparkles,
-        card: "bg-yellow-50 border-yellow-400",
-        badge: "bg-yellow-500 text-white",
+        card: "bg-amber-50 border-amber-300 dark:bg-amber-400/10 dark:border-amber-400/30",
+        badge: "bg-amber-400 text-amber-950",
       };
     }
 
     return {
       label: "",
       icon: Eye,
-      card: "bg-emerald-50 border-emerald-400",
+      card: "bg-surface border-border",
       badge: "",
     };
   };
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-screen text-emerald-950 font-freckle">
+      <div className="flex items-center justify-center h-screen text-foreground">
         <Loading />
       </div>
     );
@@ -139,33 +147,31 @@ const PokesPage: React.FC = () => {
     }
 
     return (
-      <div className="flex flex-col items-center justify-center py-24 text-center text-emerald-900 opacity-80">
-        <Icon size={72} className="mb-4 text-emerald-700 opacity-60" />
+      <div className="flex flex-col items-center justify-center py-24 text-center text-muted">
+        <Icon size={48} className="mb-4 opacity-60" />
 
-        <div className="text-2xl font-bold mb-2">{title}</div>
+        <div className="text-lg font-semibold text-foreground mb-1">
+          {title}
+        </div>
 
-        <div className="text-sm opacity-70">{subtitle}</div>
+        <div className="text-sm">{subtitle}</div>
       </div>
     );
   };
   return (
-    <div className="min-h-screen p-4 font-freckle text-emerald-950">
-      <h1 className="text-4xl font-bold border-b-4 border-emerald-950 pb-2 mb-4">
-        Pokes
-      </h1>
+    <div className="min-h-screen p-4 text-foreground">
+      <h1 className="text-2xl font-semibold tracking-tight mb-4">Pokes</h1>
 
       {/* Tabs */}
-      <div className="flex gap-4 mb-4">
+      <div role="tablist" className="flex gap-6 mb-4 border-b border-border">
         {(["all", "sent", "received", "accepted"] as const).map((tab) => (
           <button
             type="button"
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`px-4 py-2 rounded-t-md font-bold transition-transform hover:-translate-y-[1px] ${
-              activeTab === tab
-                ? "bg-emerald-950 text-emerald-50"
-                : "bg-emerald-50 text-emerald-950 border-2 border-emerald-950"
-            }`}
+            role="tab"
+            aria-selected={activeTab === tab}
+            className={tabClass(activeTab === tab)}
           >
             {tab.charAt(0).toUpperCase() + tab.slice(1)}
           </button>
@@ -199,10 +205,7 @@ const PokesPage: React.FC = () => {
             return (
               <div
                 key={poke.id}
-                className={`p-4 border-2 rounded-lg transition-all duration-200
-              hover:-translate-y-1 hover:shadow-[4px_4px_0_0_#064e3b]
-              ${state?.card}
-              ${isMatched ? "ring-2 ring-emerald-500" : ""}`}
+                className={`p-4 border rounded-lg transition-colors duration-200 ${state?.card} ${isMatched ? "ring-1 ring-brand" : ""}`}
               >
                 {/* Header */}
                 <div
@@ -225,12 +228,12 @@ const PokesPage: React.FC = () => {
                       const img = e.currentTarget;
                       if (img.src !== tempPFP) img.src = tempPFP;
                     }}
-                    className="w-10 h-10 rounded-full border border-emerald-950"
+                    className="w-10 h-10 rounded-full border border-border object-cover"
                   />
 
-                  <span className="font-bold">@{user?.username}</span>
+                  <span className="font-medium">@{user?.username}</span>
 
-                  <span className="ml-auto text-sm italic opacity-70">
+                  <span className="ml-auto text-sm text-muted">
                     {new Date(poke.created_at).toLocaleString(undefined, {
                       month: "short",
                       day: "numeric",
@@ -246,13 +249,13 @@ const PokesPage: React.FC = () => {
 
                   {state?.label && (
                     <span
-                      className={`px-2 py-1 text-xs rounded-full font-bold ${state.badge}`}
+                      className={`px-2 py-0.5 text-xs rounded-full font-medium ${state.badge}`}
                     >
                       {state.label}
                     </span>
                   )}
 
-                  <span className="text-xs opacity-70">
+                  <span className="text-xs text-muted">
                     {type === "sent"
                       ? `You poked @${user?.username}`
                       : `@${user?.username} poked you`}
@@ -261,14 +264,14 @@ const PokesPage: React.FC = () => {
 
                 {/* Collaboration Message */}
                 {isMatched && (
-                  <div className="text-sm font-semibold text-emerald-800 mb-2 flex items-start gap-2">
+                  <div className="text-sm text-foreground/80 mb-2 flex items-start gap-2">
                     {sameUniversity ? (
                       <>
                         <GraduationCap size={16} className="mt-[2px]" />
                         <span>
                           You and <b>@{user?.username}</b> go to{" "}
                           <b>{user?.university}</b>. Reach out and create
-                          something togeather.
+                          something together.
                         </span>
                       </>
                     ) : (
@@ -294,7 +297,7 @@ const PokesPage: React.FC = () => {
                           type="button"
                           disabled={processing}
                           onClick={() => handleAcceptPoke(poke.id)}
-                          className="px-3 py-1 rounded-full bg-emerald-700 text-white hover:scale-105"
+                          className="px-3 py-1 rounded-md bg-brand text-brand-foreground text-sm font-medium hover:bg-brand/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                         >
                           Accept
                         </button>
@@ -303,7 +306,7 @@ const PokesPage: React.FC = () => {
                           type="button"
                           disabled={processing}
                           onClick={() => handleRejectPoke(poke.id)}
-                          className="px-3 py-1 rounded-full border border-red-600 text-red-600 hover:scale-105"
+                          className="px-3 py-1 rounded-md border border-red-300 text-red-600 text-sm font-medium hover:bg-red-50 dark:border-red-500/40 dark:text-red-400 dark:hover:bg-red-500/10 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                         >
                           Reject
                         </button>
@@ -315,7 +318,7 @@ const PokesPage: React.FC = () => {
                       type="button"
                       disabled={processing}
                       onClick={() => handleDeletePoke(poke.id)}
-                      className="px-3 py-1 rounded-full border border-red-600 text-red-600 hover:scale-105"
+                      className="px-3 py-1 rounded-md border border-red-300 text-red-600 text-sm font-medium hover:bg-red-50 dark:border-red-500/40 dark:text-red-400 dark:hover:bg-red-500/10 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                       Cancel
                     </button>

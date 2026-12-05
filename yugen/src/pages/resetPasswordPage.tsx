@@ -4,6 +4,9 @@ import "react-toastify/dist/ReactToastify.css";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "../components/toaster";
 
+const FOCUS_RING =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
 const ResetPassword: React.FC = () => {
   const navigate = useNavigate();
   const [newPassword, setNewPassword] = useState("");
@@ -35,20 +38,22 @@ const ResetPassword: React.FC = () => {
 
   if (isDone) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-emerald-50 text-emerald-950 p-6 font-freckle">
-        <div className="w-full max-w-md bg-emerald-50 border-4 border-emerald-950 rounded-3xl shadow-2xl p-8 text-center space-y-6">
+      <div className="min-h-screen flex items-center justify-center bg-background text-foreground p-6">
+        <div className="w-full max-w-md bg-surface border border-border rounded-xl shadow-sm p-8 text-center space-y-6">
           <img
             src="https://iqvsgbsnpqvbddmdixoz.supabase.co/storage/v1/object/public/assets/Kickflip!.gif"
             alt="Yugen Logo"
             className="w-36 h-36 mx-auto"
           />
-          <h1 className="text-3xl font-bold">Password Reset Successful!</h1>
-          <p className="opacity-80">
+          <h1 className="text-2xl font-semibold tracking-tight">
+            Password Reset Successful!
+          </h1>
+          <p className="text-sm text-muted">
             You can now log in with your new password and start exploring Yūgen.
           </p>
           <button
             onClick={() => navigate("/login")}
-            className="px-6 py-2 bg-emerald-950 text-emerald-50 rounded-lg shadow hover:scale-105 transition"
+            className="px-6 py-2.5 rounded-md bg-brand text-brand-foreground text-sm font-medium hover:bg-brand/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             Go to Login
           </button>
@@ -58,21 +63,23 @@ const ResetPassword: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-emerald-50 text-emerald-950 p-6 font-freckle">
-      <div className="w-full max-w-md bg-emerald-50 border-4 border-emerald-950 rounded-3xl shadow-2xl p-8 space-y-6">
+    <div className="min-h-screen flex items-center justify-center bg-background text-foreground p-6">
+      <div className="w-full max-w-md bg-surface border border-border rounded-xl shadow-sm p-8 space-y-6">
         <img
           src="https://iqvsgbsnpqvbddmdixoz.supabase.co/storage/v1/object/public/assets/Kickflip!.gif"
           alt="Yugen Logo"
           className="w-36 h-36 mx-auto"
         />
-        <h1 className="text-3xl font-bold text-center">Reset Password</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-center">
+          Reset Password
+        </h1>
 
         <input
           type="password"
           placeholder="New Password"
           value={newPassword}
           onChange={(e) => setNewPassword(e.target.value)}
-          className="w-full rounded-lg border-2 border-emerald-950 px-4 py-2 bg-emerald-50 focus:outline-none focus:ring-2 focus:ring-emerald-950/30 transition"
+          className="w-full px-3.5 py-2.5 border border-border bg-background text-foreground placeholder:text-muted rounded-md text-base focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
         />
 
         <input
@@ -80,23 +87,23 @@ const ResetPassword: React.FC = () => {
           placeholder="Confirm Password"
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
-          className="w-full rounded-lg border-2 border-emerald-950 px-4 py-2 bg-emerald-50 focus:outline-none focus:ring-2 focus:ring-emerald-950/30 transition"
+          className="w-full px-3.5 py-2.5 border border-border bg-background text-foreground placeholder:text-muted rounded-md text-base focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
         />
 
         <button
           onClick={handleResetPassword}
           disabled={isProcessing}
-          className={`w-full px-6 py-2 rounded-lg shadow text-emerald-50 transition ${
+          className={`w-full px-6 py-2.5 rounded-md text-sm font-medium transition-colors ${FOCUS_RING} ${
             isProcessing
-              ? "bg-emerald-200 text-emerald-700 cursor-not-allowed"
-              : "bg-emerald-950 hover:scale-105"
+              ? "bg-surface-2 text-muted cursor-not-allowed"
+              : "bg-brand text-brand-foreground hover:bg-brand/90"
           }`}
         >
           {isProcessing ? "Processing..." : "Reset Password"}
         </button>
         <button
           onClick={() => navigate("/")}
-          className={`outline hover:scale-105 w-full px-6 py-2 rounded-lg shadow text-emerald-950 transition bg-emerald-50 border-emerald-950`}
+          className="w-full px-6 py-2.5 rounded-md border border-border bg-background text-foreground text-sm font-medium hover:bg-surface-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           Cancel
         </button>

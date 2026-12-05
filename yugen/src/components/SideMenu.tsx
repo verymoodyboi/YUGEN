@@ -1,18 +1,23 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, type ComponentType } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
-import watchlist_icon from "../YugenAssits/menu_icons/Watchlist.svg";
-import history_icon from "../YugenAssits/menu_icons/History menu.svg";
-import playlist_icon from "../YugenAssits/menu_icons/Playlist.svg";
-import subscribtions_icon from "../YugenAssits/menu_icons/Subscriptions.svg";
-import map_icon from "../YugenAssits/menu_icons/Filmmap.svg";
-import genres_icon from "../YugenAssits/menu_icons/Genres.svg";
-import surprise_icon from "../YugenAssits/menu_icons/Random.svg";
-import report_icon from "../YugenAssits/menu_icons/Report.svg";
-import contact_icon from "../YugenAssits/menu_icons/Contact.svg";
 import send_icon from "../YugenAssits/menu_icons/send_temp.png";
 
 import AuthActionGuard from "./clickWrapper";
+import ThemeToggle from "./ThemeToggle";
+import {
+  WatchlistIcon,
+  HistoryIcon,
+  PlaylistIcon,
+  SubscriptionsIcon,
+  FilmmapIcon,
+  GenresIcon,
+  RandomIcon,
+  ReportIcon,
+  ContactIcon,
+  MaskIcon,
+} from "./MenuIcons";
+
 type SideMenuProps = {
   mode?: "desktop" | "mobile";
   onOpenReport?: () => void;
@@ -24,154 +29,181 @@ interface NavLink {
   path: string;
 }
 
+type IconComponent = ComponentType<{ className?: string }>;
+
+const PokesIcon: IconComponent = ({ className }) => (
+  <MaskIcon src={send_icon} className={className} />
+);
+
+const navigationLinks: NavLink[] = [
+  { title: "About", path: "/about" },
+  { title: "Privacy Policy", path: "/yugen-privacy-policy.html" },
+  { title: "Terms of Service", path: "/yugen-terms.html" },
+];
+
+const SectionTitle = ({ children }: { children: string }) => (
+  <h2 className="px-3 pb-1 text-xs font-medium text-muted">{children}</h2>
+);
+
+interface MenuButtonProps {
+  label: string;
+  onClick?: () => void;
+  disabled?: boolean;
+  badge?: string | number;
+  icon?: IconComponent;
+  active?: boolean;
+}
+
+const MenuButton = ({
+  label,
+  onClick,
+  disabled,
+  badge,
+  icon: Icon,
+  active,
+}: MenuButtonProps) => (
+  <button
+    type="button"
+    disabled={disabled}
+    onClick={onClick}
+    aria-current={active ? "page" : undefined}
+    className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm font-medium transition-colors
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+        disabled
+          ? "cursor-not-allowed text-muted/50"
+          : active
+            ? "bg-brand-soft text-brand"
+            : "text-foreground hover:bg-surface-2"
+      }`}
+  >
+    {/* Icons paint themselves with the brand tokens (see MenuIcons.tsx) */}
+    {Icon && (
+      <Icon className={`h-5 w-5 shrink-0 ${disabled ? "opacity-50" : ""}`} />
+    )}
+
+    <span className="truncate">{label}</span>
+
+    {badge !== undefined && (
+      <span className="ml-auto rounded-full bg-surface-2 px-2 py-0.5 text-xs font-normal text-muted">
+        {badge}
+      </span>
+    )}
+  </button>
+);
+
 function SideMenu({
   mode = "desktop",
   onOpenReport,
   onOpenContact,
 }: SideMenuProps) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { userInfo } = useAuth();
   const [open, setOpen] = useState(false);
 
-  const SectionTitle = ({ children }: { children: string }) => (
-    <h2 className="text-2xl title text-emerald-50  mb-2">{children}</h2>
-  );
-  const navigationLinks: NavLink[] = [
-    { title: "About", path: "/about" },
-    { title: "Privacy Policy", path: "/yugen-privacy-policy.html" },
-    { title: "Terms of Service", path: "/yugen-terms.html" },
-  ];
-  const MenuButton = ({
-    label,
-    onClick,
-    disabled,
-    badge,
-    icon,
-  }: {
-    label: string;
-    onClick?: () => void;
-    disabled?: boolean;
-    badge?: string | number;
-    icon?: string;
-  }) => (
-    <button
-      disabled={disabled}
-      onClick={onClick}
-      className={`relative w-full py-2 px-4 font-freckle text-lg flex items-center gap-3
-      transition-transform duration-200 border-2 ${
-        disabled
-          ? "border-white/30 bg-emerald-950 text-emerald-50 cursor-not-allowed shadow-none"
-          : "border-emerald-50 bg-emerald-950 text-emerald-50 hover:scale-105 hover:shadow-[4px_4px_0_0_#ecfdf5]"
-      }`}
-    >
-      {icon && <img src={icon} alt="" className="w-6 h-6 opacity-90" />}
-
-      {label}
-
-      {badge && (
-        <span className="absolute -top-2 -right-2 bg-emerald-50 text-emerald-950 text-xs px-2 py-0.5 rounded-full shadow-sm border-emerald-950 border-2">
-          {badge}
-        </span>
-      )}
-    </button>
-  );
+  const go = (path: string, closeMenu = true) => {
+    navigate(path);
+    if (closeMenu) setOpen(false);
+  };
 
   const MenuContent = (
-    <div className="no-scrollbar w-full h-full bg-emerald-950 border-emerald-950  flex flex-col gap-4 p-6 overflow-y-auto ">
-      <SectionTitle>Your Library</SectionTitle>
-      <MenuButton
-        label="Watchlist"
-        icon={watchlist_icon}
-        onClick={() => {
-          navigate("/watchlist");
-          setOpen(false);
-        }}
-        badge={userInfo?.watchlist_count || "0"}
-      />
+    <div className="no-scrollbar flex h-full w-full flex-col gap-5 overflow-y-auto p-4">
+      <div className="flex flex-col gap-0.5">
+        <SectionTitle>Your library</SectionTitle>
+        <MenuButton
+          label="Watchlist"
+          icon={WatchlistIcon}
+          active={pathname === "/watchlist"}
+          onClick={() => go("/watchlist")}
+          badge={userInfo?.watchlist_count || "0"}
+        />
+        <MenuButton
+          label="History"
+          icon={HistoryIcon}
+          active={pathname === "/history"}
+          onClick={() => go("/history")}
+        />
+        <MenuButton
+          label="Playlists"
+          icon={PlaylistIcon}
+          active={pathname === "/playlists"}
+          onClick={() => go("/playlists")}
+        />
+        <MenuButton
+          label="Subscriptions"
+          icon={SubscriptionsIcon}
+          active={pathname === "/subs"}
+          onClick={() => go("/subs")}
+        />
+      </div>
 
-      <MenuButton
-        label="history"
-        icon={history_icon}
-        onClick={() => {
-          navigate("/history");
-          setOpen(false);
-        }}
-      />
+      <div className="flex flex-col gap-0.5">
+        <SectionTitle>Community</SectionTitle>
+        <MenuButton
+          label="Yūgen map"
+          icon={FilmmapIcon}
+          active={pathname === "/globe"}
+          onClick={() => go("/globe")}
+        />
+        <MenuButton
+          label="Pokes"
+          icon={PokesIcon}
+          active={pathname === "/Pokes"}
+          onClick={() => go("/Pokes")}
+        />
+      </div>
 
-      <MenuButton
-        label="Playlists"
-        icon={playlist_icon}
-        onClick={() => {
-          navigate("/playlists");
-          setOpen(false);
-        }}
-      />
+      <div className="flex flex-col gap-0.5">
+        <SectionTitle>Explore</SectionTitle>
+        <MenuButton
+          label="Surprise me"
+          icon={RandomIcon}
+          active={pathname === "/random"}
+          onClick={() => go("/random")}
+        />
+        <MenuButton
+          label="Genres"
+          icon={GenresIcon}
+          active={pathname === "/genres"}
+          onClick={() => go("/genres")}
+        />
+      </div>
 
-      <MenuButton
-        label="Subscriptions"
-        icon={subscribtions_icon}
-        onClick={() => {
-          navigate("/subs");
-          setOpen(false);
-        }}
-      />
-      <SectionTitle>Community</SectionTitle>
-      <MenuButton
-        label="Yūgen map"
-        icon={map_icon}
-        onClick={() => {
-          navigate("/globe");
-          setOpen(false);
-        }}
-      />
-      <MenuButton
-        label="Pokes"
-        icon={send_icon}
-        onClick={() => {
-          navigate("/Pokes");
-          setOpen(false);
-        }}
-      />
-      <SectionTitle>Explore</SectionTitle>
+      <div className="flex flex-col gap-0.5">
+        <SectionTitle>Help</SectionTitle>
+        <MenuButton
+          label="Contact us"
+          icon={ContactIcon}
+          onClick={onOpenContact}
+        />
+        <AuthActionGuard>
+          <MenuButton
+            label="Support"
+            icon={ReportIcon}
+            onClick={onOpenReport}
+          />
+        </AuthActionGuard>
+      </div>
 
-      <MenuButton
-        label="Surprise me"
-        icon={surprise_icon}
-        onClick={() => {
-          navigate("/random");
-          setOpen(false);
-        }}
-      />
-      <MenuButton
-        label="Genres"
-        icon={genres_icon}
-        onClick={() => {
-          navigate("/genres");
-        }}
-      />
+      <div className="mt-auto flex flex-col gap-4 border-t border-border px-3 pt-4">
+        <nav aria-label="More" className="flex flex-col gap-2">
+          <h3 className="text-xs font-medium text-muted">More</h3>
+          {navigationLinks.map((link) => (
+            <a
+              key={link.title}
+              href={link.path}
+              className="text-sm text-muted transition-colors hover:text-foreground"
+            >
+              {link.title}
+            </a>
+          ))}
+        </nav>
 
-      <SectionTitle>Help</SectionTitle>
-
-      <MenuButton
-        label="Contact Us"
-        icon={contact_icon}
-        onClick={onOpenContact}
-      />
-      <AuthActionGuard>
-        <MenuButton label="Support" icon={report_icon} onClick={onOpenReport} />
-      </AuthActionGuard>
-      <nav className="flex flex-col space-y-3 flex-1 md:items-center">
-        <h3 className="text-emerald-50 title text-md">More</h3>
-        {navigationLinks.map((link) => (
-          <a
-            key={link.title}
-            href={link.path}
-            className="text-emerald-100/80 hover:text-emerald-50 hover:translate-x-1 transition-all duration-200 text-xs"
-          >
-            {link.title}
-          </a>
-        ))}
-      </nav>
+        <div className="flex flex-col gap-2">
+          <span className="text-xs font-medium text-muted">Appearance</span>
+          <ThemeToggle />
+        </div>
+      </div>
     </div>
   );
 
@@ -182,17 +214,17 @@ function SideMenu({
       {!open && (
         <button
           className="
-            fixed bottom-6 left-6 z-50 
-            py-2 px-5 
-            font-freckle text-lg 
-            border-2 border-emerald-950 
-            bg-emerald-50/70  
-            text-emerald-950
-            rounded-full shadow-md
+            fixed bottom-6 left-6 z-50
+            py-2 px-5
+            text-sm font-medium
+            border border-border
+            bg-background/80
+            text-foreground
+            rounded-full shadow-lg
             backdrop-blur-sm
-            hover:scale-105 hover:shadow-[3px_3px_0_0_#064e3b]
-            active:scale-95
-            transition-all duration-200
+            hover:bg-surface-2
+            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand
+            transition-colors duration-200
             z-100000000000000
           "
           onClick={() => setOpen(true)}
@@ -209,15 +241,16 @@ function SideMenu({
         }}
       >
         <div
-          className={`absolute top-0 left-0 h-full w-64 bg-emerald-50  
-      border-r-2 border-emerald-950 shadow-2xl transform transition-transform duration-300 ease-in-out
+          className={`absolute top-0 left-0 h-full w-64 bg-surface text-foreground
+      border-r border-border shadow-2xl transform transition-transform duration-300 ease-in-out
       ${open ? "translate-x-0" : "-translate-x-full"}`}
           onClick={(e) => e.stopPropagation()}
         >
           {MenuContent}
 
           <button
-            className="absolute top-2 right-2 text-emerald-950 "
+            aria-label="Close menu"
+            className="absolute top-3 right-3 rounded-md p-1.5 text-muted transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             onClick={() => setOpen(false)}
           >
             ✕

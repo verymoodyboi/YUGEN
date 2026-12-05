@@ -62,11 +62,13 @@ function AdminWrapper({ children }: { children: React.ReactNode }) {
   //  Logged in but not admin → static page
   if (status === "unauthorized") {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-emerald-50 text-emerald-950 font-freckle p-6">
-        <div className="max-w-md text-center border-4 border-emerald-950 rounded-xl p-8 bg-emerald-100">
-          <FiLock className="mx-auto mb-4 text-4xl" />
-          <h1 className="text-2xl font-bold mb-2">Admin Only</h1>
-          <p className="text-sm opacity-80">
+      <div className="min-h-screen flex items-center justify-center bg-background text-foreground p-6">
+        <div className="max-w-md text-center border border-border rounded-xl p-8 bg-surface">
+          <FiLock className="mx-auto mb-4 text-4xl text-muted" />
+          <h1 className="text-xl font-semibold tracking-tight mb-2">
+            Admin Only
+          </h1>
+          <p className="text-sm text-muted">
             This page is restricted to administrators.
             <br />
             If you believe this is a mistake, please contact the Yugen team.

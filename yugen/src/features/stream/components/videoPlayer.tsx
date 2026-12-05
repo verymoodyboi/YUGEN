@@ -71,7 +71,10 @@ const loadQualityPlugin = (): Promise<void> => {
 /* All of its state lives in this closure; it removes itself on dispose.      */
 /* -------------------------------------------------------------------------- */
 
-const ITEM_CLASS = "cursor-pointer px-2 py-1 hover:bg-gray-700";
+// The player chrome is dark in both themes, so the menu uses fixed colours
+// rather than theme tokens.
+const ITEM_CLASS =
+  "cursor-pointer px-3 py-1 rounded text-sm hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400";
 
 const setupQualitySelector = (
   player: VjsPlayer,
@@ -83,12 +86,15 @@ const setupQualitySelector = (
 
   const menu = document.createElement("div");
   menu.className =
-    "vjs-quality-menu hidden absolute bottom-12 right-4 bg-black text-white p-2 rounded z-50";
+    "vjs-quality-menu hidden absolute bottom-12 right-4 bg-black/90 text-white p-1 rounded-md border border-white/10 shadow-lg z-50";
+  menu.setAttribute("role", "menu");
   player.el().appendChild(menu);
 
   const updateHighlight = () => {
     items.forEach(({ el, quality }) => {
-      el.classList.toggle("bg-blue-600", quality === selected);
+      const isSelected = quality === selected;
+      el.classList.toggle("bg-emerald-700", isSelected);
+      el.setAttribute("aria-checked", String(isSelected));
     });
   };
 
@@ -106,7 +112,15 @@ const setupQualitySelector = (
     const el = document.createElement("div");
     el.textContent = label;
     el.className = ITEM_CLASS;
+    el.setAttribute("role", "menuitemradio");
+    el.setAttribute("tabindex", "0");
     el.addEventListener("click", () => setQuality(quality));
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        setQuality(quality);
+      }
+    });
     menu.appendChild(el);
     items.push({ el, quality });
   };
@@ -311,7 +325,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
   if (!filmPath) {
     return (
-      <div className="text-emerald-950 font-freckle text-center py-10">
+      <div className="text-muted text-sm text-center py-10">
         No film source provided.
       </div>
     );
@@ -319,7 +333,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
   if (!source) {
     return (
-      <div className="text-emerald-950 font-freckle text-center py-10">
+      <div className="text-muted text-sm text-center py-10 animate-pulse motion-reduce:animate-none">
         Loading video...
       </div>
     );

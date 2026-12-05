@@ -6,6 +6,13 @@ import { FaYoutube, FaInstagram, FaLinkedin } from "react-icons/fa";
 import { useToast } from "../components/toaster";
 import { api } from "../lib/api";
 import { useAuth } from "../contexts/AuthContext";
+import { useTheme } from "../contexts/ThemeContext";
+
+// ASSUMPTION: a light-on-dark variant of the logo exists next to the current one.
+const LOGO_URL = {
+  light: "https://assets.try-yugen.com/yugen_logo_dark.svg",
+  dark: "https://assets.try-yugen.com/yugen_logo_light.svg",
+} as const;
 
 type Stage = "welcome" | "step2" | "socials" | "student" | "done";
 
@@ -24,6 +31,7 @@ const platformIcons: Record<string, React.JSX.Element> = {
 
 const ProfileCustomization: React.FC = () => {
   const toast = useToast();
+  const { resolvedTheme } = useTheme();
   const navigate = useNavigate();
   const [stage, setStage] = useState<Stage>("welcome");
   const [searchParams] = useSearchParams();
@@ -119,23 +127,25 @@ const ProfileCustomization: React.FC = () => {
 
   // ---------------- RENDER ----------------
   return (
-    <div className="min-h-screen flex items-center justify-center text-emerald-950 font-freckle p-6">
+    <div className="min-h-screen flex items-center justify-center text-foreground p-6">
       <div className="fixed top-0 left-4 z-50 flex items-center gap-2">
         <img
-          src="https://assets.try-yugen.com/yugen_logo_dark.svg"
+          src={LOGO_URL[resolvedTheme]}
           alt="Yugen Logo"
           className="w-20 h-20 object-contain cursor-pointer"
           onClick={() => navigate("/")}
         />
       </div>
 
-      <div className="w-full max-w-3xl bg-emerald-50 border-4 border-emerald-950 rounded-3xl shadow-2xl p-6">
+      <div className="w-full max-w-3xl bg-surface border border-border rounded-xl shadow-sm p-6">
         {/* ---------------------------------- */}
         {/* WELCOME */}
         {stage === "welcome" && (
           <div className="text-center space-y-4">
-            <h1 className="text-3xl font-bold">Welcome to Yūgen</h1>
-            <p className="opacity-80">
+            <h1 className="text-2xl font-semibold tracking-tight">
+              Welcome to Yūgen
+            </h1>
+            <p className="text-sm text-muted">
               Almost there! Just answer a few questions to improve your
               experience.
             </p>
@@ -145,7 +155,7 @@ const ProfileCustomization: React.FC = () => {
                   await handleAddUserType("filmmaker");
                   setStage("step2");
                 }}
-                className="px-5 py-2 bg-emerald-950 text-emerald-50 rounded-lg shadow hover:scale-105 transition"
+                className="px-4 py-2 rounded-md bg-brand text-brand-foreground text-sm font-medium hover:bg-brand/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 Let’s go
               </button>
@@ -157,7 +167,9 @@ const ProfileCustomization: React.FC = () => {
         {/* STEP 2 */}
         {stage === "step2" && (
           <div className="text-center space-y-6">
-            <h2 className="text-2xl font-semibold">Choose your path</h2>
+            <h2 className="text-xl font-semibold tracking-tight">
+              Choose your path
+            </h2>
 
             <div className="grid grid-cols-2 gap-4 mt-6">
               <button
@@ -165,14 +177,14 @@ const ProfileCustomization: React.FC = () => {
                   await handleAddUserType("audience");
                   setStage("done");
                 }}
-                className="px-4 py-6 border-2 border-emerald-950 rounded-xl hover:bg-emerald-100 transition"
+                className="px-4 py-6 border border-border bg-background rounded-lg text-sm font-medium hover:bg-surface-2 hover:border-brand transition-colors"
               >
                 Just here to watch
               </button>
 
               <button
                 onClick={() => setStage("student")}
-                className="px-4 py-6 border-2 border-emerald-950 rounded-xl hover:bg-emerald-100 transition"
+                className="px-4 py-6 border border-border bg-background rounded-lg text-sm font-medium hover:bg-surface-2 hover:border-brand transition-colors"
               >
                 Student
               </button>
@@ -182,14 +194,14 @@ const ProfileCustomization: React.FC = () => {
                   await handleAddUserType("filmmaker");
                   setStage("done");
                 }}
-                className="px-4 py-6 border-2 border-emerald-950 rounded-xl hover:bg-emerald-100 transition"
+                className="px-4 py-6 border border-border bg-background rounded-lg text-sm font-medium hover:bg-surface-2 hover:border-brand transition-colors"
               >
                 I know what I’m doing
               </button>
 
               <button
                 onClick={() => setStage("socials")}
-                className="px-4 py-6 border-2 border-emerald-950 rounded-xl hover:bg-emerald-100 transition"
+                className="px-4 py-6 border border-border bg-background rounded-lg text-sm font-medium hover:bg-surface-2 hover:border-brand transition-colors"
               >
                 Professional
               </button>
@@ -201,7 +213,9 @@ const ProfileCustomization: React.FC = () => {
         {/* STUDENT */}
         {stage === "student" && (
           <div className="text-center space-y-6">
-            <h2 className="text-2xl font-semibold">Select your university</h2>
+            <h2 className="text-xl font-semibold tracking-tight">
+              Select your university
+            </h2>
 
             <div className="relative w-full">
               <input
@@ -209,11 +223,11 @@ const ProfileCustomization: React.FC = () => {
                 placeholder="Type to search your university..."
                 value={selectedUniversity}
                 onChange={(e) => setSelectedUniversity(e.target.value)}
-                className="w-full rounded-lg border-2 border-emerald-950 p-2"
+                className="w-full px-3.5 py-2.5 border border-border bg-background text-foreground placeholder:text-muted rounded-md text-base focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
               />
 
               {selectedUniversity && (
-                <ul className="absolute z-10 w-full max-h-48 overflow-y-auto bg-emerald-50 border-2 border-emerald-950 rounded-b-lg mt-1">
+                <ul className="absolute z-10 w-full max-h-48 overflow-y-auto bg-background border border-border rounded-md shadow-lg mt-1 text-left">
                   {universities
                     .map((u) => {
                       const search = selectedUniversity.toLowerCase();
@@ -233,7 +247,7 @@ const ProfileCustomization: React.FC = () => {
                     .map((u) => (
                       <li
                         key={u.name}
-                        className="px-3 py-2 hover:bg-emerald-100 cursor-pointer"
+                        className="px-3 py-2 text-sm hover:bg-surface-2 cursor-pointer"
                         onClick={() => setSelectedUniversity(u.name)}
                       >
                         {u.name} ({u.country})
@@ -268,14 +282,14 @@ const ProfileCustomization: React.FC = () => {
                     toast.error("Failed to save your university");
                   }
                 }}
-                className="px-4 py-2 bg-emerald-950 text-emerald-50 rounded-md shadow hover:scale-105 transition"
+                className="px-4 py-2 rounded-md bg-brand text-brand-foreground text-sm font-medium hover:bg-brand/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 Save & Continue
               </button>
 
               <button
                 onClick={() => setStage("done")}
-                className="px-4 py-2 border border-emerald-950 rounded-md hover:bg-emerald-100 transition"
+                className="px-4 py-2 rounded-md border border-border bg-background text-foreground text-sm font-medium hover:bg-surface-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 Skip
               </button>
@@ -287,7 +301,9 @@ const ProfileCustomization: React.FC = () => {
         {/* SOCIALS */}
         {stage === "socials" && (
           <div>
-            <h2 className="text-2xl font-semibold mb-3">Add your socials</h2>
+            <h2 className="text-xl font-semibold tracking-tight mb-3">
+              Add your socials
+            </h2>
 
             <div className="flex gap-2">
               <input
@@ -295,18 +311,18 @@ const ProfileCustomization: React.FC = () => {
                 placeholder="Paste link (YouTube, Instagram, LinkedIn)"
                 value={socialInput}
                 onChange={(e) => setSocialInput(e.target.value)}
-                className="flex-1 rounded-lg border-2 border-emerald-950 px-3 py-2 bg-emerald-50"
+                className="flex-1 px-3.5 py-2.5 border border-border bg-background text-foreground placeholder:text-muted rounded-md text-base focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
               />
 
               <button
                 onClick={handleAddSocial}
-                className="px-4 py-2 bg-emerald-950 text-emerald-50 rounded-md shadow hover:scale-105 transition"
+                className="px-4 py-2 rounded-md bg-brand text-brand-foreground text-sm font-medium hover:bg-brand/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 Add
               </button>
             </div>
 
-            <p className="text-xs opacity-70 mt-2">
+            <p className="text-xs text-muted mt-2">
               Allowed platforms: YouTube, Instagram, LinkedIn
             </p>
 
@@ -314,7 +330,7 @@ const ProfileCustomization: React.FC = () => {
               {socials.map((s) => (
                 <li
                   key={s.platform}
-                  className="flex justify-between items-center border-b border-emerald-200 pb-1"
+                  className="flex justify-between items-center border-b border-border pb-1"
                 >
                   <div className="flex items-center gap-2">
                     {platformIcons[s.platform]}
@@ -330,7 +346,7 @@ const ProfileCustomization: React.FC = () => {
 
                   <button
                     onClick={() => handleRemoveSocial(s.platform)}
-                    className="text-sm text-red-600 hover:underline"
+                    className="text-sm text-red-600 dark:text-red-400 hover:underline"
                   >
                     Remove
                   </button>
@@ -342,7 +358,7 @@ const ProfileCustomization: React.FC = () => {
               <button
                 onClick={handleSaveSocials}
                 disabled={loading}
-                className="px-4 py-2 bg-emerald-950 text-emerald-50 rounded-md shadow hover:scale-105 transition"
+                className="px-4 py-2 rounded-md bg-brand text-brand-foreground text-sm font-medium hover:bg-brand/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 {loading ? "Saving..." : "Save & Continue"}
               </button>
@@ -352,7 +368,7 @@ const ProfileCustomization: React.FC = () => {
                   setStage("done");
                   await handleAddUserType("filmmaker");
                 }}
-                className="px-4 py-2 border border-emerald-950 rounded-md hover:bg-emerald-100 transition"
+                className="px-4 py-2 rounded-md border border-border bg-background text-foreground text-sm font-medium hover:bg-surface-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 Skip
               </button>
@@ -365,15 +381,17 @@ const ProfileCustomization: React.FC = () => {
         {stage === "done" && (
           <div className="flex items-center justify-center ">
             <div className="text-center space-y-4">
-              <h1 className="text-3xl font-bold">Welcome to Yūgen</h1>
-              <p className="opacity-80">
+              <h1 className="text-2xl font-semibold tracking-tight">
+                Welcome to Yūgen
+              </h1>
+              <p className="text-sm text-muted">
                 You are all set! Check your email for verification and start
                 exploring.
               </p>
 
               <button
                 onClick={handleGoHome}
-                className="px-5 py-2 bg-emerald-950 text-emerald-50 rounded-lg shadow hover:scale-105 transition mt-4"
+                className="px-4 py-2 rounded-md bg-brand text-brand-foreground text-sm font-medium hover:bg-brand/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background mt-4"
               >
                 Go to Home
               </button>

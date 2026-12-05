@@ -130,7 +130,7 @@ const ThesisModal: React.FC<ThesisModalProps> = ({
   }, [onClose]);
 
   const focusRing =
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-950 focus-visible:ring-offset-2 focus-visible:ring-offset-emerald-50";
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
   return createPortal(
     <div
@@ -147,7 +147,7 @@ const ThesisModal: React.FC<ThesisModalProps> = ({
       }}
     >
       <div
-        className={`relative flex flex-col w-full max-w-4xl max-h-[74dvh] overflow-hidden bg-emerald-50 rounded-2xl border-4 border-emerald-950 shadow-[6px_6px_0_0_#064e3b] sm:shadow-[12px_12px_0_0_#064e3b] transition duration-200 motion-reduce:transition-none ${
+        className={`relative flex flex-col w-full max-w-4xl max-h-[74dvh] overflow-hidden bg-background text-foreground rounded-xl border border-border shadow-2xl transition duration-200 motion-reduce:transition-none ${
           visible
             ? "opacity-100 translate-y-0 scale-100"
             : "opacity-0 translate-y-4 scale-95"
@@ -159,7 +159,7 @@ const ThesisModal: React.FC<ThesisModalProps> = ({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className={`absolute top-3 right-3 z-10 w-8 h-8 flex items-center justify-center text-emerald-950 font-bold text-[33px] leading-none rounded-full bg-emerald-50  hover:bg-emerald-100 transition ${focusRing}`}
+          className={`absolute top-3 right-3 z-10 w-8 h-8 flex items-center justify-center text-muted hover:text-foreground text-2xl leading-none rounded-full bg-background/80 hover:bg-surface-2 transition-colors ${focusRing}`}
         >
           ×
         </button>
@@ -179,20 +179,20 @@ const ThesisModal: React.FC<ThesisModalProps> = ({
                 decoding="async"
                 className="w-full h-full object-cover"
               />
-              <span className="absolute inset-0 flex items-center justify-center bg-emerald-950/0 group-hover:bg-emerald-950/30 group-focus-visible:bg-emerald-950/30 transition-colors duration-300 motion-reduce:transition-none">
-                <span className="flex items-center justify-center w-12 h-12 rounded-full bg-emerald-50 border-2 border-emerald-950 text-emerald-950 opacity-50 group-hover:opacity-100 group-hover:scale-125 group-focus-visible:opacity-100 group-focus-visible:scale-125 transition duration-300 motion-reduce:transition-none">
+              <span className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/30 group-focus-visible:bg-black/30 transition-colors duration-300 motion-reduce:transition-none">
+                <span className="flex items-center justify-center w-12 h-12 rounded-full bg-brand text-brand-foreground shadow-md opacity-70 group-hover:opacity-100 group-hover:scale-110 group-focus-visible:opacity-100 group-focus-visible:scale-110 transition duration-200 motion-reduce:transition-none">
                   <FiPlay size={22} fill="currentColor" className="ml-0.5" />
                 </span>
               </span>
             </button>
 
             <div className="flex-1 min-w-0 w-full md:pr-10">
-              <h2 className="text-2xl sm:text-3xl font-bold mb-2 md:mt-3 break-words">
+              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight mb-2 md:mt-3 break-words">
                 {film.film_title}
               </h2>
 
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm mb-3">
-                <span className="italic">{film.country}</span>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted mb-3">
+                <span>{film.country}</span>
                 <span>• {film.film_duration}</span>
                 <span className="flex items-center gap-1">
                   <FiStar /> {film.avg_rating ?? 0}
@@ -200,21 +200,21 @@ const ThesisModal: React.FC<ThesisModalProps> = ({
                 <span>• {new Date(film.release_date).getFullYear()}</span>
               </div>
 
-              <p className="mb-4 text-sm sm:text-base leading-relaxed text-emerald-900">
+              <p className="mb-4 text-sm sm:text-base leading-relaxed text-foreground/80">
                 {film.thesis}
               </p>
 
               {username && (
                 <button
                   type="button"
-                  className={`hover:scale-105 transition-transform flex items-center gap-2 cursor-pointer mb-4 rounded-full ${focusRing}`}
+                  className={`hover:opacity-80 transition-opacity flex items-center gap-2 cursor-pointer mb-4 rounded-full ${focusRing}`}
                   onClick={(e) => {
                     e.stopPropagation();
                     onOpenProfile();
                   }}
                 >
                   {!pfpUrl ? (
-                    <div className="w-6 h-6 rounded-full bg-emerald-200 animate-pulse flex-shrink-0" />
+                    <div className="w-6 h-6 rounded-full bg-surface-2 animate-pulse flex-shrink-0" />
                   ) : (
                     <img
                       src={pfpUrl}
@@ -231,7 +231,7 @@ const ThesisModal: React.FC<ThesisModalProps> = ({
                   {genres.map((g: any) => (
                     <span
                       key={g}
-                      className="px-3 py-1 rounded-full border border-emerald-950 text-xs"
+                      className="px-2.5 py-0.5 rounded-full border border-border text-xs text-muted"
                     >
                       {g}
                     </span>
@@ -241,24 +241,6 @@ const ThesisModal: React.FC<ThesisModalProps> = ({
             </div>
           </div>
         </div>
-
-        {/* Actions pinned to the bottom so they're always reachable */}
-        {/* <div className="flex gap-3 p-3 sm:p-4 border-t-2 border-emerald-950 bg-emerald-50 sm:justify-end">
-          <button
-            type="button"
-            onClick={onClose}
-            className={`flex-1 sm:flex-none px-5 py-2 rounded-lg border-2 border-emerald-950 hover:scale-105 transition-transform ${focusRing}`}
-          >
-            Close
-          </button>
-          <button
-            type="button"
-            onClick={onWatch}
-            className={`flex-1 sm:flex-none px-5 py-2 rounded-lg bg-emerald-950 text-emerald-50 border-2 border-emerald-950 hover:scale-105 transition-transform ${focusRing}`}
-          >
-            Watch Film
-          </button>
-        </div> */}
       </div>
     </div>,
     document.body,
@@ -367,13 +349,11 @@ const FilmCard: React.FC<FilmCardProps> = ({ film }) => {
       onClick={handleCardClick}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className="relative flex flex-col rounded-xl overflow-hidden w-51 h-100
-             bg-emerald-50 border-2 border-emerald-950 shadow-md
-             transition-transform duration-300 hover:scale-105 mb-3 mt-3 ml-3 mr-1"
+      className="relative flex flex-col rounded-xl overflow-hidden w-51 h-100 bg-surface text-foreground border border-border cursor-pointer transition-colors duration-200 hover:border-foreground/30 mb-3 mt-3 ml-3 mr-1"
     >
-      <div className="w-full aspect-[2/3] overflow-hidden border-b-2 border-emerald-950 relative">
+      <div className="w-full aspect-[2/3] overflow-hidden relative">
         {!displayUrl && (
-          <div className="absolute inset-0 bg-emerald-100 animate-pulse" />
+          <div className="absolute inset-0 bg-surface-2 animate-pulse" />
         )}
         {displayUrl && (
           <img
@@ -387,7 +367,7 @@ const FilmCard: React.FC<FilmCardProps> = ({ film }) => {
       <Tooltip title="Watchlist">
         <AuthActionGuard>
           <button
-            className="absolute top-1 left-1 p-1 cursor-pointer hover:scale-110 transition"
+            className="absolute top-1 left-1 p-1 cursor-pointer hover:opacity-80 transition-opacity"
             onClick={(e) => {
               e.stopPropagation();
               handleToggleWatchlist();
@@ -415,7 +395,7 @@ const FilmCard: React.FC<FilmCardProps> = ({ film }) => {
       {userInfo?.auth_id === film.uploader_id && (
         <Tooltip title="Edit">
           <button
-            className="absolute top-1 right-1 p-1 cursor-pointer hover:scale-110 transition"
+            className="absolute top-1 right-1 p-1 cursor-pointer hover:opacity-80 transition-opacity"
             onClick={(e) => {
               e.stopPropagation();
               setOpenEdit(true);
@@ -432,7 +412,7 @@ const FilmCard: React.FC<FilmCardProps> = ({ film }) => {
         </Tooltip>
       )}
 
-      <div className="flex justify-between items-start px-1 py-0.5 text-emerald-950">
+      <div className="flex justify-between items-start px-2 py-1 text-foreground">
         <div className="w-[130px] max-w-[130px]">
           <div
             ref={titleContainerRef}
@@ -440,7 +420,7 @@ const FilmCard: React.FC<FilmCardProps> = ({ film }) => {
           >
             <span
               ref={titleTextRef}
-              className="inline-block font-freckle font-semibold text-md"
+              className="inline-block font-medium text-sm"
             >
               {film.film_title}
             </span>
@@ -451,7 +431,7 @@ const FilmCard: React.FC<FilmCardProps> = ({ film }) => {
           >
             <span
               ref={genreTextRef}
-              className="inline-block font-freckle text-sm text-emerald-950/70"
+              className="inline-block text-xs text-muted"
             >
               {genreLabel}
             </span>
@@ -463,24 +443,24 @@ const FilmCard: React.FC<FilmCardProps> = ({ film }) => {
               e.stopPropagation();
               setShowModal(true);
             }}
-            className="hover:scale-110 transition-transform flex flex-col items-center text-emerald-950/70 cursor-pointer"
+            className="flex flex-col items-center text-muted hover:text-brand transition-colors cursor-pointer"
           >
-            <LuBookOpen size={25} />
+            <LuBookOpen size={20} />
           </button>
         </Tooltip>
       </div>
 
       {/* Footer */}
-      <div className="flex justify-center items-center bg-emerald-950 py-1 h-14 hover:bg-emerald-900 transition-colors gap-6 text-emerald-50">
+      <div className="flex justify-center items-center border-t border-border py-1 h-12 gap-6 text-muted">
         <div
-          className="hover:scale-105 flex items-center gap-1 w-[50%] cursor-pointer"
+          className="hover:text-foreground transition-colors flex items-center gap-1 w-[50%] cursor-pointer"
           onClick={(e) => {
             e.stopPropagation();
             navigate(profilePath);
           }}
         >
           {!pfpUrl ? (
-            <div className="w-8 h-8 rounded-full bg-emerald-800 animate-pulse flex-shrink-0" />
+            <div className="w-8 h-8 rounded-full bg-surface-2 animate-pulse flex-shrink-0" />
           ) : (
             <img
               src={pfpUrl}
@@ -516,7 +496,7 @@ const FilmCard: React.FC<FilmCardProps> = ({ film }) => {
         createPortal(
           <div className="fixed inset-0 flex items-center justify-center bg-black/40 z-50">
             <div
-              className="bg-emerald-50 border-2 border-emerald-950 rounded-lg p-3 w-full h-full overflow-y-auto"
+              className="bg-background text-foreground border border-border rounded-lg p-3 w-full h-full overflow-y-auto"
               onClick={(e) => e.stopPropagation()}
             >
               <EditFilm onDone={() => setOpenEdit(false)} filmInfo={film} />

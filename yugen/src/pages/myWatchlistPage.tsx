@@ -9,26 +9,24 @@ const WatchlistPage: React.FC = () => {
 
   return (
     <>
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between">
-        <h1 className="text-4xl font-bold border-b-4 border-emerald-950  pb-2">
-          My Watchlist
-        </h1>
-        <p className="text-sm text-emerald-900/70  mt-2 sm:mt-0">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1">
+        <h1 className="text-2xl font-semibold tracking-tight">My Watchlist</h1>
+        <p className="text-sm text-muted">
           Save it, and watch it when the time is right
         </p>
       </div>
       <>
         <div className="flex items-center my-4">
-          <div className="flex-grow border-t border-emerald-950/20 " />
-          <span className="px-4 font-freckle text-lg text-emerald-950/80 ">
-            Don`t forget about them!
+          <div className="flex-grow border-t border-border" />
+          <span className="px-4 text-sm font-medium text-muted">
+            Don’t forget about them!
           </span>
-          <div className="flex-grow border-t border-emerald-950/20" />
+          <div className="flex-grow border-t border-border" />
         </div>{" "}
         {loading ? (
           <Loading />
         ) : watchlist.length === 0 ? (
-          <p className="text-emerald-900 ">No films in your watchlist yet.</p>
+          <p className="text-sm text-muted">No films in your watchlist yet.</p>
         ) : (
           <FilmScrollRowDynamic films={watchlist.map((item) => item.films)} />
         )}

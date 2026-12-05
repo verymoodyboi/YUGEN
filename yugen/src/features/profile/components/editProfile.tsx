@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useAuth } from "../../../contexts/AuthContext";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -23,6 +23,14 @@ interface CountryCode {
   dial_code: string;
   code: string;
 }
+
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
+const fieldBase = `w-full rounded-lg border bg-background text-foreground placeholder:text-muted px-3 py-2 text-sm ${focusRing}`;
+const fieldOk = "border-border";
+const fieldErr = "border-red-500 focus-visible:ring-red-500";
+const labelClass = "block mb-1.5 text-sm font-medium";
 
 const EditProfile: React.FC<Props> = ({ onSubmitSuccess, onCancel }) => {
   const toast = useToast();
@@ -84,6 +92,17 @@ const EditProfile: React.FC<Props> = ({ onSubmitSuccess, onCancel }) => {
   const [rawPreview, setRawPreview] = useState<string | null>(null);
   const [croppedFile, setCroppedFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // One object URL per cropped file, released when it changes or unmounts
+  const croppedUrl = useMemo(
+    () => (croppedFile ? URL.createObjectURL(croppedFile) : null),
+    [croppedFile],
+  );
+  useEffect(() => {
+    return () => {
+      if (croppedUrl) URL.revokeObjectURL(croppedUrl);
+    };
+  }, [croppedUrl]);
 
   useEffect(() => {
     if (!user) return;
@@ -225,16 +244,18 @@ const EditProfile: React.FC<Props> = ({ onSubmitSuccess, onCancel }) => {
 
     let valid = true;
 
+    // Toast the message directly: the state setters above haven't applied yet,
+    // so reading emailError/phoneError here would show the previous value.
     if (contactEmail && !emailRegex.test(contactEmail)) {
       setEmailError("Invalid email format");
       valid = false;
-      toast.warn(emailError);
+      toast.warn("Invalid email format");
     }
 
     if (contactNumber && !phoneRegex.test(contactNumber)) {
       setPhoneError("Phone must be 6–15 digits");
       valid = false;
-      toast.warn(phoneError);
+      toast.warn("Phone must be 6–15 digits");
     }
 
     if (!valid) return;
@@ -244,21 +265,52 @@ const EditProfile: React.FC<Props> = ({ onSubmitSuccess, onCancel }) => {
       croppedFile ?? undefined,
     );
   };
-  const PFPurl = user?.pfp_path
-    ? `https://pfps.try-yugen.com/${user?.pfp_path}?t=${Date.now()}`
-    : tempPFP;
+
+  // Cache-bust only when the stored picture changes, not on every render
+  const PFPurl = useMemo(
+    () =>
+      user?.pfp_path
+        ? `https://pfps.try-yugen.com/${user.pfp_path}?t=${Date.now()}`
+        : tempPFP,
+    [user?.pfp_path],
+  );
+
+  const universityMatches = useMemo(() => {
+    if (!selectedUniversity) return [];
+    const search = selectedUniversity.toLowerCase();
+    return universities
+      .map((u) => {
+        const name = u.name.toLowerCase();
+        const domainMatch = u.domains?.some((d: string) =>
+          d.toLowerCase().includes(search),
+        );
+
+        let rank = -1;
+        if (name === search) rank = 0;
+        else if (name.includes(search)) rank = 1;
+        else if (domainMatch) rank = 2;
+
+        return { ...u, rank };
+      })
+      .filter((u) => u.rank >= 0)
+      .sort((a, b) => a.rank - b.rank)
+      .slice(0, 10);
+  }, [universities, selectedUniversity]);
+
   return (
-    <div className="h-[90%] no-scrollbar max-w-3xl mx-auto bg-emerald-50 border-4 border-emerald-950 overflow-y-scroll rounded-3xl p-6 shadow-xl">
-      <h1 className="text-3xl font-bold mb-4">Edit Profile</h1>
+    <div className="h-[90%] no-scrollbar max-w-3xl mx-auto bg-background text-foreground border border-border overflow-y-auto rounded-xl p-6">
+      <h1 className="text-2xl font-semibold tracking-tight mb-5">
+        Edit profile
+      </h1>
 
       <form onSubmit={onFormSubmit} className="space-y-6">
         <div>
-          <label className="block mb-1 font-semibold">Profile Picture</label>
-          <div className="p-3 border-2 border-dashed border-emerald-950 rounded-lg bg-emerald-50">
+          <span className={labelClass}>Profile picture</span>
+          <div className="p-3 border border-dashed border-border rounded-lg bg-surface">
             <div className="flex items-center gap-3">
               <label
                 htmlFor="pfp"
-                className="inline-flex items-center gap-2 px-3 py-2 border border-emerald-950 rounded-md hover:bg-emerald-100 transition cursor-pointer"
+                className="inline-flex items-center gap-2 px-3 py-2 text-sm border border-border rounded-md hover:bg-surface-2 transition-colors cursor-pointer focus-within:ring-2 focus-within:ring-brand focus-within:ring-offset-2 focus-within:ring-offset-background"
               >
                 <CloudUploadIcon fontSize="small" />
                 Upload
@@ -267,16 +319,16 @@ const EditProfile: React.FC<Props> = ({ onSubmitSuccess, onCancel }) => {
                   ref={fileInputRef}
                   type="file"
                   accept="image/*"
-                  className="hidden"
+                  className="sr-only"
                   onChange={handleFileChange}
                 />
               </label>
 
-              {croppedFile instanceof File ? (
+              {croppedUrl ? (
                 <img
-                  src={URL.createObjectURL(croppedFile)}
-                  alt="pfp"
-                  className="w-20 h-20 rounded-full border-2 border-emerald-950 object-cover shadow"
+                  src={croppedUrl}
+                  alt="Selected profile picture"
+                  className="w-20 h-20 rounded-full border border-border object-cover"
                 />
               ) : user?.pfp_path ? (
                 <img
@@ -287,8 +339,8 @@ const EditProfile: React.FC<Props> = ({ onSubmitSuccess, onCancel }) => {
                       img.src = tempPFP;
                     }
                   }}
-                  alt="pfp"
-                  className="w-20 h-20 rounded-full border-2 border-emerald-950 object-cover shadow"
+                  alt="Current profile picture"
+                  className="w-20 h-20 rounded-full border border-border object-cover"
                 />
               ) : null}
             </div>
@@ -307,35 +359,47 @@ const EditProfile: React.FC<Props> = ({ onSubmitSuccess, onCancel }) => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block mb-1">First Name</label>
+            <label htmlFor="ep-fname" className={labelClass}>
+              First name
+            </label>
             <input
+              id="ep-fname"
               value={fname}
               onChange={(e) => setfname(e.target.value)}
-              className="w-full rounded-lg border-2 border-emerald-950 bg-emerald-50 px-3 py-2"
+              className={`${fieldBase} ${fieldOk}`}
             />
           </div>
           <div>
-            <label className="block mb-1">Last Name</label>
+            <label htmlFor="ep-lname" className={labelClass}>
+              Last name
+            </label>
             <input
+              id="ep-lname"
               value={lname}
               onChange={(e) => setlname(e.target.value)}
-              className="w-full rounded-lg border-2 border-emerald-950 bg-emerald-50 px-3 py-2"
+              className={`${fieldBase} ${fieldOk}`}
             />
           </div>
           <div>
-            <label className="block mb-1">Username</label>
+            <label htmlFor="ep-username" className={labelClass}>
+              Username
+            </label>
             <input
+              id="ep-username"
               value={username}
               onChange={(e) => setusername(e.target.value.toLowerCase())}
-              className="w-full rounded-lg border-2 border-emerald-950 bg-emerald-50 px-3 py-2"
+              className={`${fieldBase} ${fieldOk}`}
             />
           </div>
           <div>
-            <label className="block mb-1">Region</label>
+            <label htmlFor="ep-region" className={labelClass}>
+              Region
+            </label>
             <select
+              id="ep-region"
               value={region}
               onChange={(e) => setregion(e.target.value)}
-              className="w-full rounded-lg border-2 border-emerald-950 bg-emerald-50 px-3 py-2"
+              className={`${fieldBase} ${fieldOk}`}
             >
               <option value="">Select region</option>
               {countries.map((c) => (
@@ -346,12 +410,17 @@ const EditProfile: React.FC<Props> = ({ onSubmitSuccess, onCancel }) => {
             </select>
           </div>
           <div>
-            <label className="block mb-1">Gender</label>
+            <label htmlFor="ep-gender" className={labelClass}>
+              Gender
+            </label>
             <select
+              id="ep-gender"
               value={gender}
               onChange={(e) => setGender(e.target.value)}
-              className="w-full rounded-lg border-2 border-emerald-950 bg-emerald-50 px-3 py-2"
+              className={`${fieldBase} ${fieldOk}`}
             >
+              {/* Without this, an empty gender showed "Male" but saved "" */}
+              <option value="">Select gender</option>
               <option value="Male">Male</option>
               <option value="Female">Female</option>
               <option value="Prefer not to say">Prefer not to say</option>
@@ -360,28 +429,34 @@ const EditProfile: React.FC<Props> = ({ onSubmitSuccess, onCancel }) => {
         </div>
 
         <div>
-          <label className="block mb-1">Bio</label>
+          <label htmlFor="ep-bio" className={labelClass}>
+            Bio
+          </label>
           <textarea
+            id="ep-bio"
             value={bio}
             onChange={(e) => setbio(e.target.value)}
             rows={3}
-            className="w-full rounded-lg border-2 border-emerald-950 bg-emerald-50 px-3 py-2"
+            className={`${fieldBase} ${fieldOk} resize-none`}
           />
         </div>
 
         <div>
-          <label className="block mb-2 font-semibold">Social Links</label>
+          <label htmlFor="ep-link" className={labelClass}>
+            Social links
+          </label>
           <div className="flex gap-2 mb-3">
             <input
+              id="ep-link"
               value={linkInput}
               onChange={(e) => setLinkInput(e.target.value)}
-              className="flex-1 rounded-lg border-2 border-emerald-950 bg-emerald-50 px-3 py-2"
+              className={`flex-1 min-w-0 ${fieldBase} ${fieldOk}`}
               placeholder="Add Instagram, YouTube, or LinkedIn URL"
             />
             <button
               type="button"
               onClick={handleAddLink}
-              className="px-4 py-2 bg-emerald-950 text-emerald-50 rounded-lg hover:scale-105 transition"
+              className={`px-4 py-2 text-sm font-medium border border-border rounded-lg hover:border-brand hover:text-brand transition-colors ${focusRing}`}
             >
               Add
             </button>
@@ -390,17 +465,17 @@ const EditProfile: React.FC<Props> = ({ onSubmitSuccess, onCancel }) => {
           {links.map((link, idx) => (
             <div
               key={idx}
-              className="flex items-center justify-between bg-emerald-100 border-2 border-emerald-950 rounded-lg px-3 py-2 mb-2"
+              className="flex items-center justify-between bg-surface border border-border rounded-lg px-3 py-2 mb-2"
             >
-              <div className="flex items-center gap-2 truncate">
-                {link.includes("instagram") && <InstagramIcon />}
-                {link.includes("youtube") && <YouTubeIcon />}
-                {link.includes("linkedin") && <LinkedInIcon />}
+              <div className="flex items-center gap-2 min-w-0 text-muted">
+                {link.includes("instagram") && <InstagramIcon fontSize="small" />}
+                {link.includes("youtube") && <YouTubeIcon fontSize="small" />}
+                {link.includes("linkedin") && <LinkedInIcon fontSize="small" />}
                 <a
                   href={link}
                   target="_blank"
                   rel="noreferrer"
-                  className="truncate text-sm"
+                  className="truncate text-sm text-foreground hover:underline"
                 >
                   {link}
                 </a>
@@ -408,49 +483,53 @@ const EditProfile: React.FC<Props> = ({ onSubmitSuccess, onCancel }) => {
               <button
                 type="button"
                 onClick={() => handleRemoveLink(idx)}
-                className="text-emerald-950 hover:text-red-600"
+                aria-label={`Remove ${link}`}
+                className={`ml-2 p-1 rounded-full text-muted hover:text-red-600 dark:hover:text-red-400 transition-colors ${focusRing}`}
               >
                 <DeleteIcon fontSize="small" />
               </button>
             </div>
           ))}
         </div>
+
         <div>
-          <label className="block mb-2 font-semibold">Contact Info</label>
+          <span className={labelClass}>Contact info</span>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="flex flex-col gap-1">
-              <label className="text-sm font-bold text-emerald-950 flex items-center gap-2">
-                Contact Email
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="ep-contact-email" className="text-sm text-muted">
+                Contact email
               </label>
 
               <input
+                id="ep-contact-email"
+                type="email"
                 value={contactEmail}
                 onChange={(e) => setContactEmail(e.target.value.toLowerCase())}
                 placeholder="your@email.com"
-                className={`w-full p-2 rounded-lg border-2 bg-emerald-50 focus:outline-none focus:ring-2 ${
-                  emailError
-                    ? "border-red-500 focus:ring-red-400"
-                    : "border-emerald-950 focus:ring-emerald-400"
-                }`}
+                aria-invalid={!!emailError}
+                className={`${fieldBase} ${emailError ? fieldErr : fieldOk}`}
               />
 
               {emailError && (
-                <span className="text-xs text-red-500">{emailError}</span>
+                <span className="text-xs text-red-600 dark:text-red-400">
+                  {emailError}
+                </span>
               )}
             </div>
 
-            <div className="flex flex-col gap-1">
-              <label className="text-sm font-bold text-emerald-950 flex items-center gap-2">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="ep-contact-phone" className="text-sm text-muted">
                 WhatsApp
               </label>
 
               <div className="flex gap-2">
                 <select
+                  aria-label="Country code"
                   value={countryCode}
                   onChange={(e) => setCountryCode(e.target.value)}
                   disabled={loadingCountries}
-                  className="p-2 rounded-lg border-2 border-emerald-950 bg-emerald-50 max-w-[120px]"
+                  className={`max-w-[120px] ${fieldBase} ${fieldOk} disabled:opacity-50`}
                 >
                   {countries.map((c) => (
                     <option key={c.code} value={c.dial_code}>
@@ -460,84 +539,80 @@ const EditProfile: React.FC<Props> = ({ onSubmitSuccess, onCancel }) => {
                 </select>
 
                 <input
+                  id="ep-contact-phone"
+                  type="tel"
+                  inputMode="numeric"
                   value={contactNumber}
                   onChange={(e) =>
                     setContactNumber(e.target.value.replace(/\D/g, ""))
                   }
                   placeholder="51579287"
-                  className={`flex-1 p-2 rounded-lg border-2 bg-emerald-50 focus:outline-none focus:ring-2 ${
-                    phoneError
-                      ? "border-red-500 focus:ring-red-400"
-                      : "border-emerald-950 focus:ring-emerald-400"
-                  }`}
+                  aria-invalid={!!phoneError}
+                  className={`flex-1 min-w-0 ${fieldBase} ${phoneError ? fieldErr : fieldOk}`}
                 />
               </div>
 
               {phoneError && (
-                <span className="text-xs text-red-500">{phoneError}</span>
+                <span className="text-xs text-red-600 dark:text-red-400">
+                  {phoneError}
+                </span>
               )}
             </div>
           </div>
         </div>
-        <label className="block mb-2 font-semibold">
-          A student? select your academic institute{" "}
-        </label>
 
-        <div className="relative w-full mb-52">
-          <input
-            type="text"
-            placeholder="Type to search your university..."
-            value={selectedUniversity}
-            onChange={(e) => setSelectedUniversity(e.target.value)}
-            className="w-full rounded-lg border-2 border-emerald-950 p-2"
-          />
+        <div>
+          <label htmlFor="ep-university" className={labelClass}>
+            A student? Select your academic institute
+          </label>
 
-          {selectedUniversity && (
-            <ul className="absolute left-0 top-full z-20 w-full max-h-48 overflow-y-auto bg-emerald-50 border-2 border-emerald-950 rounded-b-lg">
-              {universities
-                .map((u) => {
-                  const search = selectedUniversity.toLowerCase();
-                  const name = u.name.toLowerCase();
-                  const domainMatch = u.domains?.some((d: string) =>
-                    d.toLowerCase().includes(search),
-                  );
+          {/* mb-52 reserves room for the dropdown inside the scrolling form */}
+          <div className="relative w-full mb-52">
+            <input
+              id="ep-university"
+              type="text"
+              placeholder="Type to search your university..."
+              value={selectedUniversity}
+              onChange={(e) => setSelectedUniversity(e.target.value)}
+              autoComplete="off"
+              className={`${fieldBase} ${fieldOk}`}
+            />
 
-                  let rank = -1;
-                  if (name === search) rank = 0;
-                  else if (name.includes(search)) rank = 1;
-                  else if (domainMatch) rank = 2;
-
-                  return { ...u, rank };
-                })
-                .filter((u) => u.rank >= 0)
-                .sort((a, b) => a.rank - b.rank)
-                .slice(0, 10)
-                .map((u) => (
+            {universityMatches.length > 0 && (
+              <ul
+                role="listbox"
+                className="absolute left-0 top-full mt-1 z-20 w-full max-h-48 overflow-y-auto bg-background border border-border rounded-lg shadow-lg"
+              >
+                {universityMatches.map((u) => (
                   <li
                     key={u.name}
-                    className="px-3 py-2 hover:bg-emerald-100 cursor-pointer"
+                    role="option"
+                    aria-selected={u.name === selectedUniversity}
+                    className="px-3 py-2 text-sm hover:bg-surface-2 cursor-pointer"
                     onClick={() => setSelectedUniversity(u.name)}
                   >
                     {u.name} ({u.country})
                   </li>
                 ))}
-            </ul>
-          )}
+              </ul>
+            )}
+          </div>
         </div>
-        <div className="flex items-center justify-center gap-4">
-          <button
-            type="submit"
-            disabled={loading}
-            className="px-6 py-2 bg-emerald-950 text-emerald-50 rounded-full font-semibold hover:scale-105 transition disabled:opacity-60"
-          >
-            {loading ? "Saving..." : "Confirm"}
-          </button>
+
+        <div className="flex items-center justify-end gap-3">
           <button
             type="button"
             onClick={onCancel}
-            className="px-6 py-2 border-2 border-emerald-950 rounded-full font-semibold hover:bg-emerald-100 transition"
+            className={`px-6 py-2 border border-border rounded-full text-sm font-medium hover:bg-surface-2 transition-colors ${focusRing}`}
           >
             Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={loading}
+            className={`px-6 py-2 bg-brand text-brand-foreground rounded-full text-sm font-medium hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allowed ${focusRing}`}
+          >
+            {loading ? "Saving..." : "Save changes"}
           </button>
         </div>
       </form>

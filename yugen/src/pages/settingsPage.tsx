@@ -57,16 +57,12 @@ const SettingsPage: React.FC = () => {
           <div className="flex flex-col items-center gap-4 p-6 text-center">
             {isDone ? (
               <>
-                <CheckIcon
-                  className="text-emerald-950 "
-                  style={{ fontSize: 80 }}
-                />
-                <p className="font-freckle text-xl text-emerald-950 ">
+                <CheckIcon className="text-brand" style={{ fontSize: 48 }} />
+                <p className="text-lg font-medium text-foreground">
                   You’ll receive an email to reset your password.
                 </p>
                 <button
-                  className="px-4 py-2 rounded-lg bg-emerald-950 text-emerald-50 
-                            "
+                  className="px-4 py-2 rounded-md bg-brand text-brand-foreground text-sm font-medium hover:bg-brand/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   onClick={() => {
                     setIsDone(false);
                     setEmail("");
@@ -77,11 +73,8 @@ const SettingsPage: React.FC = () => {
               </>
             ) : (
               <>
-                <VpnKeyIcon
-                  className="text-emerald-950 "
-                  style={{ fontSize: 80 }}
-                />
-                <p className="font-freckle text-lg text-emerald-950 ">
+                <VpnKeyIcon className="text-brand" style={{ fontSize: 48 }} />
+                <p className="text-base text-foreground">
                   Confirm your email to reset your password.
                 </p>
                 <input
@@ -89,13 +82,10 @@ const SettingsPage: React.FC = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Email"
-                  className="w-full rounded-lg border border-emerald-950 
-                             bg-transparent text-emerald-950  px-3 py-2 focus:outline-none 
-                             focus:ring-2 focus:ring-emerald-950/60 "
+                  className="w-full px-3.5 py-2.5 border border-border bg-background text-foreground placeholder:text-muted rounded-md text-base focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
                 />
                 <button
-                  className="px-4 py-2 rounded-lg bg-emerald-950 text-emerald-50 
-                            "
+                  className="px-4 py-2 rounded-md bg-brand text-brand-foreground text-sm font-medium hover:bg-brand/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   onClick={handleChangePasswordEmail}
                 >
                   Finish
@@ -112,22 +102,20 @@ const SettingsPage: React.FC = () => {
         return (
           <div className="flex flex-col items-center justify-center gap-6 p-6">
             <div className="flex flex-col items-center justify-center gap-2 p-6">
-              <h2 className="font-freckle text-5xl text-red-500">
+              <h2 className="text-2xl font-semibold tracking-tight text-red-600 dark:text-red-400">
                 Delete Account
               </h2>
-              <div className="font-freckle text-sm text-red-500">
-                Note that this action is irreversable
+              <div className="text-sm text-muted">
+                Note that this action is irreversible
               </div>
             </div>
             <button
               onClick={() => {
                 setopenDelete(true);
               }}
-              className="px-4 py-2 rounded-lg bg-red-700 text-red-50 
-                         shadow-md
-                         hover:shadow-lg hover:scale-105 transition"
+              className="px-4 py-2 rounded-md bg-red-600 text-white text-sm font-medium hover:bg-red-700 transition-colors"
             >
-              Delete Acount
+              Delete account
             </button>
           </div>
         );
@@ -139,33 +127,32 @@ const SettingsPage: React.FC = () => {
 
   return (
     <>
-      <div className="h-full flex flex-col font-freckle text-emerald-950">
-        <h2 className="text-3xl font-bold border-b-4 border-emerald-950 mb-6 pb-2">
-          Settings
-        </h2>
+      <div className="h-full flex flex-col text-foreground">
+        <h2 className="text-2xl font-semibold tracking-tight mb-6">Settings</h2>
 
         <div className="flex flex-1 gap-6 overflow-hidden">
-          <div className="w-[200px] flex-shrink-0 border-r-2 border-emerald-950/30 pr-2">
+          <div className="w-[200px] flex-shrink-0 border-r border-border pr-2">
             {tabGroups.map((group, idx) => (
               <div key={group.groupLabel} className="mb-3">
-                <p className="text-sm mb-1 opacity-70">{group.groupLabel}</p>
+                <p className="text-xs font-medium text-muted mb-1 px-3">
+                  {group.groupLabel}
+                </p>
                 {group.tabs.map((tab) => (
                   <button
                     key={tab.key}
                     onClick={() => setSelectedTab(tab.key)}
-                    className={`flex items-center gap-2 w-full px-3 py-2 rounded-lg mb-1 transition
-                      ${
-                        selectedTab === tab.key
-                          ? "bg-emerald-950 text-emerald-50 "
-                          : "hover:bg-emerald-900/20 "
-                      }`}
+                    className={`flex items-center gap-2 w-full px-3 py-2 rounded-md mb-1 text-sm font-medium transition-colors ${
+                      selectedTab === tab.key
+                        ? "bg-brand-soft text-brand"
+                        : "text-foreground hover:bg-surface-2"
+                    }`}
                   >
                     {tab.icon}
                     {tab.label}
                   </button>
                 ))}
                 {idx < tabGroups.length - 1 && (
-                  <hr className="my-2 border-emerald-950/20 " />
+                  <hr className="my-2 border-border" />
                 )}
               </div>
             ))}
@@ -182,17 +169,19 @@ const SettingsPage: React.FC = () => {
           }}
         >
           <div
-            className="flex flex-col gap-4 p-6 rounded-2xl border-4 border-red-950 bg-red-50  animate-modal-in items-center justify-cente"
+            className="flex flex-col gap-4 p-6 rounded-xl border border-border bg-background text-foreground shadow-xl animate-modal-in items-center mx-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 className="font-freckle text-2xl text-red-500 ">WARNING!</h2>
-            <div className="text-red-500">
+            <h2 className="text-lg font-semibold text-red-600 dark:text-red-400">
+              WARNING!
+            </h2>
+            <div className="text-sm text-muted">
               DELETED ACCOUNTS ARE NOT RECOVERABLE.
             </div>
             <button
               onClick={handleDeleteAccount}
               disabled={isDeleting}
-              className="w-full py-2 rounded-lg bg-red-700 text-red-50 font-freckle hover:scale-105 transition-transform disabled:opacity-50"
+              className="w-full py-2 rounded-md bg-red-600 text-white text-sm font-medium hover:bg-red-700 transition-colors disabled:opacity-50"
             >
               {isDeleting ? "Deleting..." : "Delete Account"}
             </button>

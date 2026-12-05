@@ -7,15 +7,15 @@ const GenresPage: React.FC = () => {
 
   return (
     <>
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between">
-        <h1 className="text-4xl font-freckle font-bold border-b-4 border-emerald-950  pb-2">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1">
+        <h1 className="text-2xl font-semibold tracking-tight">
           Explore Genres
         </h1>
-        <p className="text-sm text-emerald-900/70  mt-2 sm:mt-0">
+        <p className="text-sm text-muted">
           Discover films by theme, tone, and feel.
         </p>
       </div>
-      <div className="min-h-screen flex flex-col gap-10 text-emerald-950  px-4 sm:px-8 py-10 transition-colors duration-300">
+      <div className="min-h-screen flex flex-col gap-10 text-foreground px-4 sm:px-8 py-10">
         {/* Header */}
 
         {/* Loading & Empty States */}
@@ -27,7 +27,7 @@ const GenresPage: React.FC = () => {
 
         {!loading && genresWithFilms.length === 0 && (
           <div className="flex justify-center items-center py-20">
-            <p className="text-lg font-freckle text-emerald-900/80 ">
+            <p className="text-base text-muted">
               No genres available at this time.
             </p>
           </div>

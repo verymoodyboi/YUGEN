@@ -24,6 +24,16 @@ import {
 import Loading from "../components/loading_kickflip";
 import { Tooltip } from "@mui/material";
 
+// Shared look (tokens come from App.css)
+const FOCUS =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+const tabClass = (active: boolean) =>
+  `-mb-px border-b-2 px-1 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+    active
+      ? "border-brand text-foreground"
+      : "border-transparent text-muted hover:text-foreground"
+  }`;
+
 const UserProfile: React.FC = () => {
   const { userInfo: user, getAccessToken } = useAuth();
   const navigate = useNavigate();
@@ -79,7 +89,7 @@ const UserProfile: React.FC = () => {
   if (!user)
     return (
       <>
-        <div className="flex items-center justify-center h-screen text-emerald-950 font-freckle">
+        <div className="flex items-center justify-center h-screen text-foreground">
           <Loading />
         </div>
       </>
@@ -90,7 +100,7 @@ const UserProfile: React.FC = () => {
   return (
     <>
       {/* No p-4 / min-h-screen here: <main> in AppLayout already provides padding */}
-      <div className="text-emerald-950 font-freckle flex flex-col gap-6">
+      <div className="text-foreground flex flex-col gap-6">
         {/* HEADER */}
         <div className="flex flex-wrap gap-2 items-start justify-between w-full max-w-full overflow-x-hidden">
           {/* Profile Info */}
@@ -104,12 +114,14 @@ const UserProfile: React.FC = () => {
                 }
               }}
               alt="pfp"
-              className="w-24 h-24 rounded-full border-4 border-emerald-950 object-cover"
+              className="w-24 h-24 rounded-full border border-border object-cover"
             />
 
             <div>
-              <h1 className="text-3xl">@{user?.username}</h1>
-              <p className="flex items-center gap-2 mt-1 text-emerald-900">
+              <h1 className="text-2xl font-semibold tracking-tight">
+                @{user?.username}
+              </h1>
+              <p className="flex items-center gap-2 mt-1 text-muted">
                 <Tooltip title="Films">
                   <FiVideo />
                 </Tooltip>
@@ -119,7 +131,7 @@ const UserProfile: React.FC = () => {
                 </Tooltip>{" "}
                 {user?.sub_count}
               </p>
-              <p className="flex items-center gap-2">
+              <p className="flex items-center gap-2 text-muted">
                 <Tooltip title="Region">
                   <FiGlobe />
                 </Tooltip>{" "}
@@ -131,7 +143,7 @@ const UserProfile: React.FC = () => {
                 {user?.youtube && (
                   <Tooltip title="Youtube">
                     <FiYoutube
-                      className="cursor-pointer hover:scale-110"
+                      className="cursor-pointer text-muted hover:text-foreground transition-colors"
                       onClick={() => window.open(user.youtube, "_blank")}
                     />
                   </Tooltip>
@@ -139,7 +151,7 @@ const UserProfile: React.FC = () => {
                 {user?.instagram && (
                   <Tooltip title="Instagram">
                     <FiInstagram
-                      className="cursor-pointer hover:scale-110"
+                      className="cursor-pointer text-muted hover:text-foreground transition-colors"
                       onClick={() => window.open(user.instagram, "_blank")}
                     />
                   </Tooltip>
@@ -147,7 +159,7 @@ const UserProfile: React.FC = () => {
                 {user?.linkedin && (
                   <Tooltip title="LinkedIn">
                     <FiLinkedin
-                      className="cursor-pointer hover:scale-110"
+                      className="cursor-pointer text-muted hover:text-foreground transition-colors"
                       onClick={() => window.open(user.linkedin, "_blank")}
                     />
                   </Tooltip>
@@ -157,12 +169,12 @@ const UserProfile: React.FC = () => {
               {/* Bio Preview */}
               {user?.bio && (
                 <div className="flex items-center gap-1">
-                  <p className="font-freckle text-emerald-950 text-sm truncate max-w-[50%]">
+                  <p className="text-muted text-sm truncate max-w-[50%]">
                     {user?.bio?.slice(0, 50)}...
                   </p>
                   <Tooltip title="View more details">
                     <button
-                      className="font-freckle text-emerald-950 underline text-sm flex-shrink-0 cursor-pointer"
+                      className="text-muted hover:text-foreground underline text-sm flex-shrink-0 cursor-pointer"
                       onClick={() => {
                         setValue("info");
                         setTimeout(scrollToInfo, 150);
@@ -177,7 +189,7 @@ const UserProfile: React.FC = () => {
               <div className="mt-3 flex items-center gap-3">
                 <button
                   onClick={() => setOpenEdit(true)}
-                  className="px-4 py-2 rounded-full border-2 border-emerald-950 bg-emerald-950 text-emerald-50 font-bold transition hover:scale-105 flex items-center gap-2"
+                  className={`px-4 py-2 rounded-md bg-brand text-brand-foreground text-sm font-medium hover:bg-brand/90 transition-colors flex items-center gap-2 ${FOCUS}`}
                 >
                   <FiEdit3 className="inline" />
                   Edit Profile
@@ -215,34 +227,28 @@ const UserProfile: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex gap-4 border-b-2 border-emerald-950 pb-2">
+        <div role="tablist" className="flex gap-6 border-b border-border">
           <button
             onClick={() => setValue("library")}
-            className={`px-3 py-1.5 text-sm rounded-t-md font-semibold transition-transform hover:-translate-y-[1px] ${
-              value === "library"
-                ? "bg-emerald-950 text-emerald-50"
-                : "bg-emerald-50 text-emerald-950 border-2 border-emerald-950"
-            }`}
+            role="tab"
+            aria-selected={value === "library"}
+            className={tabClass(value === "library")}
           >
             Library
           </button>
           <button
             onClick={() => setValue("info")}
-            className={`px-3 py-1.5 text-sm rounded-t-md font-semibold transition-transform hover:-translate-y-[1px] ${
-              value === "info"
-                ? "bg-emerald-950 text-emerald-50"
-                : "bg-emerald-50 text-emerald-950 border-2 border-emerald-950"
-            }`}
+            role="tab"
+            aria-selected={value === "info"}
+            className={tabClass(value === "info")}
           >
             Info
           </button>
           <button
             onClick={() => setValue("uploads")}
-            className={`px-3 py-1.5 text-sm rounded-t-md font-semibold transition-transform hover:-translate-y-[1px] ${
-              value === "uploads"
-                ? "bg-emerald-950 text-emerald-50"
-                : "bg-emerald-50 text-emerald-950 border-2 border-emerald-950"
-            }`}
+            role="tab"
+            aria-selected={value === "uploads"}
+            className={tabClass(value === "uploads")}
           >
             Uploads
           </button>
@@ -260,7 +266,9 @@ const UserProfile: React.FC = () => {
                   {isLoading ? (
                     <Loading />
                   ) : isError ? (
-                    <p className="text-red-500">Failed to load films</p>
+                    <p className="text-red-600 dark:text-red-400">
+                      Failed to load films
+                    </p>
                   ) : (
                     films.map((film) => (
                       <div key={film.film_uuid} className="flex-shrink-0">
@@ -280,14 +288,14 @@ const UserProfile: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <p className="text-emerald-900">
+              <p className="text-sm text-muted">
                 Start sharing to see your work here.
               </p>
             )}
 
             {myPlaylists.length > 0 && (
               <div>
-                <h2 className="text-2xl mb-2">
+                <h2 className="text-xl font-semibold tracking-tight mb-3">
                   Playlists by @{user?.username}
                 </h2>
                 <div className="flex flex-wrap gap-4 justify-center">
@@ -304,11 +312,11 @@ const UserProfile: React.FC = () => {
             )}
 
             <div>
-              {/* <h2 className="text-2xl mb-2">Challenges</h2>
+              {/* <h2 className="text-xl font-semibold tracking-tight mb-3">Challenges</h2>
               {userChallengesLoading ? (
                 <CustomLoading />
               ) : userChallengesError ? (
-                <p className="text-red-500">Failed to load challenges</p>
+                <p className="text-red-600 dark:text-red-400">Failed to load challenges</p>
               ) : (
                 <div className="flex flex-col gap-3">
                   {userChallenges.map((ch: any) => (
@@ -359,7 +367,9 @@ const UserProfile: React.FC = () => {
 
         {value === "info" && (
           <div ref={infoRef} className="flex flex-col gap-3 mt-4">
-            <h2 className="text-2xl mb-2">More Info</h2>
+            <h2 className="text-xl font-semibold tracking-tight mb-3">
+              More Info
+            </h2>
             <p>
               <FiGlobe /> {user?.region || "N/A"}
             </p>
@@ -377,14 +387,14 @@ const UserProfile: React.FC = () => {
                 <SchoolIcon fontSize="small" /> {user.academic_status}
               </p>
             )} */}
-            <span className="opacity-80">Socials</span>
+            <span className="text-sm text-muted">Socials</span>
             <div className="flex items-center gap-3 justify-start max-w-full">
               {user?.youtube && (
                 <a
                   href={user.youtube}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center gap-2 max-w-[280px] truncate"
+                  className="flex items-center gap-2 max-w-[280px] truncate text-brand hover:underline"
                 >
                   <FiYoutube />
                   <span className="truncate text-sm">{user.youtube}</span>
@@ -395,7 +405,7 @@ const UserProfile: React.FC = () => {
                   href={user.instagram}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center gap-2 max-w-[280px] truncate"
+                  className="flex items-center gap-2 max-w-[280px] truncate text-brand hover:underline"
                 >
                   <FiInstagram />
                   <span className="truncate text-sm">{user.instagram}</span>
@@ -406,7 +416,7 @@ const UserProfile: React.FC = () => {
                   href={user.linkedin}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center gap-2 max-w-[280px] truncate"
+                  className="flex items-center gap-2 max-w-[280px] truncate text-brand hover:underline"
                 >
                   <FiLinkedin />
                   <span className="truncate text-sm">{user.linkedin}</span>
@@ -414,9 +424,7 @@ const UserProfile: React.FC = () => {
               )}
             </div>
             {user?.bio && (
-              <p className="mt-2 border-t border-emerald-950 pt-2">
-                {user.bio}
-              </p>
+              <p className="mt-2 border-t border-border pt-2">{user.bio}</p>
             )}
           </div>
         )}
@@ -425,25 +433,29 @@ const UserProfile: React.FC = () => {
             onScroll={handleScroll}
             className="flex flex-col gap-4 mt-4 max-h-[70vh] overflow-y-auto pr-2 no-scrollbar"
           >
-            <h2 className="text-2xl mb-2">Your Uploads</h2>
+            <h2 className="text-xl font-semibold tracking-tight mb-3">
+              Your Uploads
+            </h2>
 
             {uploadsLoading ? (
               <Loading />
             ) : uploadsError ? (
-              <p className="text-red-500">Failed to load uploads</p>
+              <p className="text-red-600 dark:text-red-400">
+                Failed to load uploads
+              </p>
             ) : myUploads.length > 0 ? (
               <>
                 {myUploads.map((film) => (
                   <UploadFilmCard key={film.film_uuid} film={film} />
                 ))}
                 {hasNextUploadsPage && (
-                  <div className="text-center text-emerald-900 animate-pulse py-2">
+                  <div className="text-center text-muted animate-pulse py-2">
                     <Loading />
                   </div>
                 )}
               </>
             ) : (
-              <p className="text-emerald-900">
+              <p className="text-sm text-muted">
                 You haven’t uploaded any films yet.
               </p>
             )}
@@ -453,7 +465,7 @@ const UserProfile: React.FC = () => {
         {/* Edit modal */}
         <Transition show={openEdit} as={Fragment}>
           <Dialog onClose={() => setOpenEdit(false)} className="relative z-50">
-            <div className="fixed h-[100vh] inset-0 bg-black/40 flex items-center justify-center">
+            <div className="fixed h-[100vh] inset-0 bg-black/50 flex items-center justify-center">
               <EditProfile
                 onSubmitSuccess={() => setOpenEdit(false)}
                 onCancel={() => setOpenEdit(false)}

@@ -8,6 +8,14 @@ import CheckIcon from "@mui/icons-material/Check";
 import { useToast } from "../../../../components/toaster.tsx";
 import { Transition } from "@headlessui/react";
 
+// Shared look for the form controls (tokens come from App.css)
+const inputClass =
+  "w-full px-3.5 py-2.5 border border-border bg-background text-foreground placeholder:text-muted rounded-md text-base focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent";
+const primaryButtonClass =
+  "w-full py-2.5 rounded-md font-medium text-brand-foreground bg-brand hover:bg-brand/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+const linkClass =
+  "text-brand underline underline-offset-2 hover:opacity-80 transition-opacity";
+
 function LoginForm() {
   const frontEndOrigin = import.meta.env.FRONTEND_ORIGIN;
   const toast = useToast();
@@ -71,10 +79,10 @@ function LoginForm() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center h-[90vh]  text-center p-6 mt-6">
+    <div className="flex flex-col items-center justify-center h-[90vh] text-center p-6 mt-6">
       <form
         onSubmit={handleSubmit}
-        className="bg-emerald-50 rounded-3xl shadow-xl p-8 max-w-md w-full border-4 border-emerald-950"
+        className="bg-surface text-foreground rounded-xl shadow-sm p-8 max-w-md w-full border border-border"
       >
         <img
           src="https://iqvsgbsnpqvbddmdixoz.supabase.co/storage/v1/object/public/assets/Kickflip!.gif"
@@ -82,24 +90,22 @@ function LoginForm() {
           className="h-36 w-auto mx-auto mb-6"
         />
 
-        <p className="mb-4 text-emerald-950">
+        <p className="mb-6 text-sm text-muted">
           Don&apos;t have an account?{" "}
-          <Link
-            to="/SignUpPage"
-            className="underline text-emerald-950 hover:text-emerald-700"
-          >
+          <Link to="/SignUpPage" className={linkClass}>
             Signup
           </Link>{" "}
           or{" "}
-          <p
+          <button
+            type="button"
             onClick={async () => {
               const error = await supabase.auth.signOut();
               navigate("/");
             }}
-            className="underline text-emerald-950 hover:text-emerald-700 cursor-pointer"
+            className={`${linkClass} cursor-pointer`}
           >
             continue as a guest.
-          </p>
+          </button>
         </p>
 
         <input
@@ -107,7 +113,7 @@ function LoginForm() {
           placeholder="Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full px-4 py-3 mb-4 border-2 border-emerald-950 text-emerald-950 bg-emerald-50 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600 font-freckle"
+          className={`${inputClass} mb-4`}
         />
 
         <input
@@ -115,37 +121,34 @@ function LoginForm() {
           placeholder="Password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full px-4 py-3 mb-6 border-2 border-emerald-950 text-emerald-950 bg-emerald-50 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600 font-freckle"
+          className={`${inputClass} mb-6`}
         />
 
-        <button
-          type="submit"
-          className="w-full py-3 mb-4 rounded-xl font-freckle text-emerald-50 bg-emerald-950 hover:bg-emerald-800 transition-all"
-        >
+        <button type="submit" className={`${primaryButtonClass} mb-3`}>
           Login
         </button>
 
         <button
           type="button"
           onClick={handleGoogleSignIn}
-          className="w-full py-3 flex items-center justify-center gap-2 rounded-xl font-freckle text-emerald-950 border-2 border-emerald-950 bg-emerald-50 hover:bg-emerald-100 transition-all"
+          className="w-full py-2.5 flex items-center justify-center gap-2 rounded-md font-medium text-foreground border border-border bg-background hover:bg-surface-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
-          <GoogleIcon />
+          <GoogleIcon fontSize="small" />
           Continue with Google
         </button>
 
         <button
           type="button"
           onClick={() => setOpenReset(true)}
-          className="mt-6 underline text-emerald-950 hover:text-emerald-700 font-freckle"
+          className="mt-6 text-sm underline underline-offset-2 text-muted hover:text-foreground transition-colors"
         >
           Forgot password?
         </button>
-        <p className="mt-4 text-xs text-emerald-950/60 font-freckle">
+        <p className="mt-4 text-xs text-muted">
           By signing up, you agree to our{" "}
           <a
             href="/yugen-privacy-policy.html"
-            className="underline hover:text-emerald-700 transition"
+            className="underline hover:text-foreground transition-colors"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -154,7 +157,7 @@ function LoginForm() {
           and{" "}
           <a
             href="/yugen-terms.html"
-            className="underline hover:text-emerald-700 transition"
+            className="underline hover:text-foreground transition-colors"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -174,38 +177,36 @@ function LoginForm() {
           leaveTo="opacity-0 scale-95"
         >
           <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
             onClick={() => {
               setOpenReset(false);
               setIsDone(false);
             }}
           >
             <div
-              className="
-          relative flex flex-col gap-4 w-full max-w-md p-6 
-          rounded-2xl border-4 border-emerald-950 bg-emerald-50
-          shadow-[6px_6px_0_#064e3b] font-freckle
-        "
+              role="dialog"
+              aria-modal="true"
+              className="relative flex flex-col gap-4 w-full max-w-md p-6 rounded-xl border border-border bg-background text-foreground shadow-xl"
               onClick={(e) => e.stopPropagation()}
             >
               {isDone ? (
                 <>
                   <CheckIcon
-                    className="text-emerald-950 mx-auto mb-4"
-                    sx={{ fontSize: 100 }}
+                    className="text-brand mx-auto"
+                    sx={{ fontSize: 48 }}
                   />
-                  <h2 className="text-2xl text-center text-emerald-950">
+                  <h2 className="text-lg font-semibold tracking-tight text-center">
                     You will be sent an email to reset your password!
                   </h2>
                 </>
               ) : (
                 <>
                   <VpnKeyIcon
-                    className="text-emerald-950 mx-auto mb-4"
-                    sx={{ fontSize: 100 }}
+                    className="text-brand mx-auto"
+                    sx={{ fontSize: 48 }}
                   />
 
-                  <h2 className="text-xl text-center text-emerald-950 mb-2">
+                  <h2 className="text-lg font-semibold tracking-tight text-center">
                     Please confirm your email to reset your password
                   </h2>
 
@@ -213,20 +214,12 @@ function LoginForm() {
                     type="email"
                     placeholder="Email"
                     onChange={(e) => setEmail(e.target.value)}
-                    className="
-                w-full px-4 py-3 mb-3 border-2 border-emerald-950 
-                bg-emerald-50 text-emerald-950 rounded-xl
-                focus:outline-none focus:ring-2 focus:ring-emerald-600
-                font-freckle
-              "
+                    className={inputClass}
                   />
 
                   <button
                     onClick={handleChangePasswordEmail}
-                    className="
-                w-full py-3 rounded-xl font-freckle text-emerald-50
-                bg-emerald-950 hover:scale-105 transition
-              "
+                    className={primaryButtonClass}
                   >
                     Finish
                   </button>

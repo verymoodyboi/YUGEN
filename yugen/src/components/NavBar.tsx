@@ -5,8 +5,33 @@ import { useNavigate } from "react-router-dom";
 import PillNav from "../SmallComponents/PillNav";
 import { useState, useRef, useEffect } from "react";
 import { FiSearch, FiBell } from "react-icons/fi";
+import { useTheme } from "../contexts/ThemeContext";
+
+// PillNav takes raw color strings (it animates them with GSAP), so it can't
+// read the CSS variables. These mirror the tokens in App.css.
+const PILL_COLORS = {
+  light: {
+    pill: "#f4f4f5",
+    text: "#022C22",
+    hoverText: "#047857",
+  },
+  dark: {
+    pill: "#1c1c1c",
+    text: "#ecfdf5",
+    hoverText: "#34d399",
+  },
+} as const;
+
+// ASSUMPTION: a light-on-dark variant of the logo exists next to the current one.
+const LOGO_URL = {
+  light: "https://assets.try-yugen.com/yugen_logo_dark.svg",
+  dark: "https://assets.try-yugen.com/yugen_logo_light.svg",
+} as const;
+
 function NavBar() {
   const navigate = useNavigate();
+  const { resolvedTheme } = useTheme();
+  const colors = PILL_COLORS[resolvedTheme];
   const [searchOpen, setSearchOpen] = useState(false);
   const [animateOpen, setAnimateOpen] = useState(false);
   const drawerRef = useRef<HTMLDivElement>(null);
@@ -36,7 +61,7 @@ function NavBar() {
   return (
     <div className="absolute -top-2 left-1 w-[115px] h-[8vh] z-50">
       <PillNav
-        logo="https://assets.try-yugen.com/yugen_logo_dark.svg"
+        logo={LOGO_URL[resolvedTheme]}
         items={[
           {
             label: (
@@ -62,9 +87,9 @@ function NavBar() {
         className="custom-nav"
         ease="power2.easeOut"
         baseColor="transparent"
-        pillColor="#ecfdf5"
-        hoveredPillTextColor="#86b09dff"
-        pillTextColor="#032a20"
+        pillColor={colors.pill}
+        hoveredPillTextColor={colors.hoverText}
+        pillTextColor={colors.text}
       />
 
       {searchOpen && (
@@ -74,7 +99,7 @@ function NavBar() {
           <div
             ref={drawerRef}
             onClick={(e) => e.stopPropagation()}
-            className={`w-full h-[50vh] bg-emerald-50 text-emerald-950 backdrop-blur-md backdrop-saturate-150 rounded-b-2xl border border-emerald-950 shadow-lg flex flex-col items-center p-4 
+            className={`w-full h-[50vh] bg-surface text-foreground rounded-b-xl border-b border-border shadow-lg flex flex-col items-center p-4 
                         transform transition-transform duration-300 ease-in-out pointer-events-auto
                         ${animateOpen ? "translate-y-0" : "-translate-y-full"}`}
           >

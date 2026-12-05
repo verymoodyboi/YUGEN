@@ -7,6 +7,11 @@ interface Props {
   onClose?: () => void;
 }
 
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
+const fieldClass = `w-full px-3 py-2 text-sm rounded-lg border border-border bg-background text-foreground placeholder:text-muted ${focusRing}`;
+
 const TechnicalReportForm: React.FC<Props> = ({ onSubmitSuccess }) => {
   const [isSubmit, setIsSubmit] = useState(false);
   const [reportType, setReportType] = useState("");
@@ -44,69 +49,79 @@ const TechnicalReportForm: React.FC<Props> = ({ onSubmitSuccess }) => {
     return () => document.removeEventListener("mousedown", handleOutside);
   }, [onSubmitSuccess]);
 
+  const motion = `transition duration-200 ease-out motion-reduce:transition-none ${
+    animate ? "opacity-100 scale-100" : "opacity-0 scale-95"
+  }`;
+
   if (isSubmit)
     return (
       <div
         ref={formRef}
-        className={`flex flex-col items-center justify-center text-center p-6 rounded-2xl border-4 
-        border-emerald-950 bg-emerald-50 shadow-[6px_6px_0_#064e3b] font-freckle 
-        transition-all duration-300 ease-out 
-        ${animate ? "opacity-100 scale-100" : "opacity-0 scale-90"}`}
+        role="status"
+        className={`flex flex-col items-center justify-center text-center gap-2 p-6 rounded-xl border border-border bg-background text-foreground shadow-2xl ${motion}`}
       >
-        <CheckCircleOutlineIcon sx={{ fontSize: 100, color: "#064e3b" }} />
-        <h2 className="text-3xl mt-4 mb-2">Request Submitted!</h2>
-        <p className="text-lg">
-          Thank you for your feedback — our technical team will review the issue
+        <CheckCircleOutlineIcon className="text-brand" sx={{ fontSize: 56 }} />
+        <h2 className="text-xl font-semibold tracking-tight mt-2">
+          Request submitted
+        </h2>
+        <p className="text-sm text-muted">
+          Thank you for your feedback. Our technical team will review the issue
           and get back to you.
         </p>
       </div>
     );
 
   return (
-    <div
-      ref={formRef}
-      className={`transition-all duration-300 ease-out 
-      ${animate ? "opacity-100 scale-100" : "opacity-0 scale-90"}`}
-    >
+    <div ref={formRef} className={motion}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
           handleSubmit(reportType, report);
         }}
-        className="relative flex flex-col gap-4 p-6 rounded-2xl border-4 border-emerald-950 bg-emerald-50 shadow-[6px_6px_0_#064e3b]"
+        className="relative flex flex-col gap-4 p-6 rounded-xl border border-border bg-background text-foreground shadow-2xl"
       >
-        <h2 className="text-3xl font-bold mb-4 text-center">
-          Submit a Support Ticket
+        <h2 className="text-xl font-semibold tracking-tight text-center">
+          Submit a support ticket
         </h2>
 
-        <label className="block text-lg mb-1">Issue Type</label>
-        <select
-          value={reportType}
-          onChange={(e) => setReportType(e.target.value)}
-          required
-          className="w-full border-2 border-emerald-950 rounded-lg bg-emerald-50 px-3 py-2 focus:ring-2 focus:ring-emerald-950"
-        >
-          <option value="">Select issue type...</option>
-          {types.map((t) => (
-            <option key={t}>{t}</option>
-          ))}
-        </select>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="tech-report-type" className="text-sm font-medium">
+            Issue type
+          </label>
+          <select
+            id="tech-report-type"
+            value={reportType}
+            onChange={(e) => setReportType(e.target.value)}
+            required
+            className={fieldClass}
+          >
+            <option value="">Select issue type...</option>
+            {types.map((t) => (
+              <option key={t}>{t}</option>
+            ))}
+          </select>
+        </div>
 
-        <label className="block text-lg mb-1">Details</label>
-        <textarea
-          value={report}
-          onChange={(e) => setReport(e.target.value)}
-          placeholder="Describe the issue..."
-          rows={4}
-          className="w-full border-2 border-emerald-950 rounded-lg bg-emerald-50 px-3 py-2 resize-none focus:ring-2 focus:ring-emerald-950"
-        />
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="tech-report-details" className="text-sm font-medium">
+            Details
+          </label>
+          <textarea
+            id="tech-report-details"
+            value={report}
+            onChange={(e) => setReport(e.target.value)}
+            placeholder="Describe the issue..."
+            rows={4}
+            className={`${fieldClass} resize-none`}
+          />
+        </div>
 
         <button
           type="submit"
           disabled={loading}
-          className="mt-3 bg-emerald-950 text-emerald-50 rounded-full py-2 font-semibold hover:scale-105 transition"
+          className={`mt-1 bg-brand text-brand-foreground rounded-full py-2 text-sm font-medium hover:opacity-90 transition disabled:opacity-50 disabled:cursor-not-allowed ${focusRing}`}
         >
-          {loading ? "Submitting..." : "Submit Technical Report"}
+          {loading ? "Submitting..." : "Submit ticket"}
         </button>
       </form>
     </div>

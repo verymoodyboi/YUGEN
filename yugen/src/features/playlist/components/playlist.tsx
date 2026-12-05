@@ -4,6 +4,9 @@ import { useAuth } from "../../../contexts/AuthContext";
 import { usePlaylist } from "../hooks/useWatchPlaylist";
 import PlaylistItem from "./playlistFilmCard";
 
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
 const PlaylistSection = ({
   playlistId,
   currentFilmId,
@@ -48,28 +51,26 @@ const PlaylistSection = ({
 
   if (loading)
     return (
-      <div className="text-emerald-950 font-freckle animate-pulse">
-        Loading playlist...
-      </div>
+      <div className="text-muted text-sm animate-pulse">Loading playlist...</div>
     );
 
   if (!playlist)
     return (
-      <div className="text-emerald-950 font-freckle">
+      <div className="text-muted text-sm">
         Playlist not found or failed to load.
       </div>
     );
 
   return (
-    <div className="w-full max-w-3xl mx-auto border-4 border-emerald-950 rounded-xl bg-emerald-50 p-4 mt-6 shadow-lg">
+    <div className="w-full max-w-3xl mx-auto border border-border rounded-xl bg-surface text-foreground p-4 mt-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-4">
-        <div>
-          <h2 className="text-2xl font-freckle text-emerald-950">
-            🎞 {playlist.playlist_name || "Untitled Playlist"}
+        <div className="min-w-0">
+          <h2 className="text-xl font-semibold tracking-tight truncate">
+            {playlist.playlist_name || "Untitled Playlist"}
           </h2>
-          <p className="text-emerald-950/80 text-sm">
+          <p className="text-muted text-sm">
             by{" "}
-            <span className="underline cursor-pointer hover:text-emerald-800">
+            <span className="hover:text-foreground hover:underline cursor-pointer transition-colors">
               @{playlist.users?.username || "unknown"}
             </span>{" "}
             • {playlist.film_count ?? films.length} films
@@ -78,21 +79,17 @@ const PlaylistSection = ({
 
         <div className="flex items-center gap-3">
           <button
+            type="button"
             onClick={handleShufflePlay}
-            className="
-    flex items-center gap-2 px-4 py-2
-    border-2 border-emerald-950 rounded-full
-    bg-emerald-950 text-emerald-50
-    font-freckle text-sm
-    hover:scale-105 transition-transform
-  "
+            className={`flex items-center gap-2 px-4 py-2 rounded-full border border-border text-foreground text-sm font-medium hover:border-brand hover:text-brand transition-colors cursor-pointer ${focusRing}`}
           >
             <FiShuffle /> Shuffle
           </button>
         </div>
       </div>
 
-      <div className="flex flex-col gap-4 max-h-[70vh] overflow-y-auto pr-1">
+      {/* p-1 leaves room for focus rings so overflow doesn't clip them */}
+      <div className="flex flex-col gap-3 max-h-[70vh] overflow-y-auto p-1">
         {films.length > 0 ? (
           films.map((pf, i) => {
             const isActive = pf.films?.film_uuid === currentFilmId;
@@ -110,7 +107,7 @@ const PlaylistSection = ({
             );
           })
         ) : (
-          <p className="text-emerald-950 text-center">
+          <p className="text-muted text-sm text-center py-4">
             No films in this playlist.
           </p>
         )}

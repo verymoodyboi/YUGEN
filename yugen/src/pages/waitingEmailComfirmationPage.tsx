@@ -42,45 +42,32 @@ function WaitingConfirmation() {
 
   return (
     <div className="min-h-screen flex items-center justify-center  p-6">
-      <div
-        className="
-          flex flex-col items-center text-center gap-4
-          bg-emerald-50
-          border-4 border-emerald-950
-          rounded-3xl
-          shadow-[6px_6px_0_#064e3b]
-          p-8
-          max-w-lg
-          w-full
-          font-freckle
-          max-h-[90vh]
-          overflow-y-auto
-          hidden-scrollbar
-        "
-      >
+      <div className="flex flex-col items-center text-center gap-4 bg-surface text-foreground border border-border rounded-xl shadow-sm p-8 max-w-lg w-full max-h-[90vh] overflow-y-auto hidden-scrollbar">
         <img
           src="https://assets.try-yugen.com/Kickflip!.gif"
           alt="Yugen Logo"
           className="h-36 w-auto mb-4"
         />
 
-        <h1 className="text-3xl text-emerald-950">Check your inbox!</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          Check your inbox!
+        </h1>
 
-        <p className="text-lg text-emerald-900">
+        <p className="text-base text-muted">
           We’ve sent you a confirmation email
         </p>
 
         {emailFromQuery && (
-          <p className="text-xl font-bold text-emerald-950 break-all">
+          <p className="text-lg font-medium text-foreground break-all">
             at {emailFromQuery}
           </p>
         )}
 
-        <p className="text-emerald-900 mt-2">
+        <p className="text-sm text-muted mt-2">
           Click the link in the email to confirm your account.
         </p>
 
-        <p className="text-sm text-emerald-700 mt-4">
+        <p className="text-sm text-muted mt-4">
           Didn’t receive it? Check your spam folder.
         </p>
 
@@ -91,18 +78,14 @@ function WaitingConfirmation() {
             placeholder="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full px-4 py-3 mt-4 border-2 border-emerald-950 text-emerald-950 bg-emerald-50 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600 font-freckle"
+            className="w-full px-3.5 py-2.5 border border-border bg-background text-foreground placeholder:text-muted rounded-md text-base focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent mt-4"
           />
         )}
 
         <button
           onClick={handleResendEmail}
           disabled={sending}
-          className={`
-            mt-6 px-6 py-3 rounded-xl font-freckle text-emerald-50
-            bg-emerald-950 hover:bg-emerald-800 transition
-            ${sending ? "opacity-50 cursor-not-allowed" : ""}
-          `}
+          className={`mt-6 px-6 py-2.5 rounded-md bg-brand text-brand-foreground text-sm font-medium hover:bg-brand/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background ${sending ? "opacity-50 cursor-not-allowed" : ""}`}
         >
           {sending ? "Sending..." : "Resend Confirmation Email"}
         </button>

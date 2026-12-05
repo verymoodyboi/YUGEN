@@ -1,5 +1,6 @@
 // src/features/thought/components/Thoughts.tsx
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import { Dialog } from "@mui/material";
 import {
   FiThumbsUp,
@@ -20,6 +21,97 @@ interface ThoughtsProps {
   filmId: any;
   refreshKey?: number;
 }
+
+/* -------------------------------------------------------------------------- */
+/* Shared styles and small components                                         */
+/* -------------------------------------------------------------------------- */
+
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
+const actionBase = `flex items-center gap-1 px-2 py-1 rounded-full text-muted hover:text-foreground hover:bg-surface-2 transition-colors cursor-pointer ${focusRing}`;
+const actionActive = `flex items-center gap-1 px-2 py-1 rounded-full bg-brand text-brand-foreground hover:opacity-90 transition cursor-pointer ${focusRing}`;
+const actionDanger = `flex items-center gap-1 px-2 py-1 rounded-full text-muted hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer ${focusRing}`;
+const actionFlagged =
+  "flex items-center gap-1 px-2 py-1 rounded-full text-red-600 dark:text-red-400 cursor-not-allowed";
+
+const fieldClass = `w-full px-3 py-2 text-sm rounded-lg border border-border bg-background text-foreground placeholder:text-muted ${focusRing}`;
+const secondaryBtn = `px-4 py-2 rounded-lg border border-border text-sm font-medium hover:bg-surface-2 transition-colors ${focusRing}`;
+const primaryBtn = `px-4 py-2 rounded-lg bg-brand text-brand-foreground text-sm font-medium hover:opacity-90 transition ${focusRing}`;
+const dangerBtn = `px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-medium hover:bg-red-700 transition-colors ${focusRing}`;
+
+interface StarRatingProps {
+  value: number;
+  onChange?: (value: number) => void;
+  size?: string;
+}
+
+// Interactive when onChange is given, otherwise a read-only display
+const StarRating: React.FC<StarRatingProps> = ({
+  value,
+  onChange,
+  size = "text-lg",
+}) => (
+  <div
+    className="flex items-center gap-0.5"
+    role={onChange ? "group" : "img"}
+    aria-label={onChange ? "Your rating" : `Rating: ${value} out of 10`}
+  >
+    {[...Array(10)].map((_, i) => {
+      const cls = `${size} leading-none ${
+        value > i ? "text-brand" : "text-foreground/20"
+      }`;
+      return onChange ? (
+        <button
+          type="button"
+          key={i}
+          onClick={() => onChange(i + 1)}
+          aria-label={`Rate ${i + 1} out of 10`}
+          aria-pressed={value === i + 1}
+          className={`${cls} rounded cursor-pointer ${focusRing}`}
+        >
+          ★
+        </button>
+      ) : (
+        <span key={i} aria-hidden="true" className={cls}>
+          ★
+        </span>
+      );
+    })}
+  </div>
+);
+
+interface ModalShellProps {
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+}
+
+const ModalShell: React.FC<ModalShellProps> = ({
+  title,
+  onClose,
+  children,
+}) => (
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-label={title}
+    className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+    onClick={onClose}
+  >
+    <div
+      onClick={(e) => e.stopPropagation()}
+      className="w-full max-w-sm p-6 rounded-xl border border-border bg-background text-foreground shadow-2xl"
+    >
+      <h3 className="text-lg font-semibold tracking-tight mb-4">{title}</h3>
+      {children}
+    </div>
+  </div>
+);
+
+/* -------------------------------------------------------------------------- */
+/* Component                                                                  */
+/* -------------------------------------------------------------------------- */
 
 const Thoughts: React.FC<ThoughtsProps> = ({ filmId, refreshKey }) => {
   const {
@@ -68,6 +160,24 @@ const Thoughts: React.FC<ThoughtsProps> = ({ filmId, refreshKey }) => {
   const [replyDisplayCount, setReplyDisplayCount] = useState<{
     [key: number]: number;
   }>({});
+
+  // One cache-buster per fetch, so avatars don't reload on every render
+  const cacheBust = useMemo(() => Date.now(), [thoughts]);
+
+  // Escape closes whichever small dialog is open
+  useEffect(() => {
+    if (!flagModalOpen && !flagOpen && !confirmOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setFlagModalOpen(false);
+      setFlagOpen(false);
+      setConfirmOpen(false);
+      setConfirmAction(null);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [flagModalOpen, flagOpen, confirmOpen]);
+
   const userThought = Array.isArray(thoughts)
     ? thoughts.find((t: any) => t?.user?.username === userInfo?.username)
     : null;
@@ -93,32 +203,33 @@ const Thoughts: React.FC<ThoughtsProps> = ({ filmId, refreshKey }) => {
     }
   };
 
-  return (
-    <div className="w-full max-w-3xl mx-auto border-4 border-emerald-950 rounded-xl bg-emerald-50 p-4 mt-6 shadow-lg">
-      <h2 className="font-freckle text-2xl text-emerald-950 mb-4">Thoughts</h2>
+  const pfpUrl = (path: unknown) =>
+    path && typeof path === "string"
+      ? `https://pfps.try-yugen.com/${path}?t=${cacheBust}`
+      : tempPFP;
 
+  return (
+    <div className="w-full max-w-3xl mx-auto border border-border rounded-xl bg-surface text-foreground p-4 mt-6">
+      <h2 className="text-xl font-semibold tracking-tight mb-4">Thoughts</h2>
+
+      {/* New thought */}
       <div className="mb-6">
-        <div className="flex items-center gap-1 mb-2">
-          {[...Array(10)].map((_, i) => (
-            <span
-              key={i}
-              onClick={hasUserThought ? undefined : () => setNewRating(i + 1)}
-              className={`cursor-pointer text-xl ${
-                hasUserThought
-                  ? (userThought?.rating ?? 0) > i
-                    ? "text-emerald-950"
-                    : "text-gray-300"
-                  : newRating && newRating > i
-                    ? "text-emerald-950"
-                    : "text-gray-300"
-              } ${hasUserThought ? "cursor-not-allowed opacity-60" : ""}`}
-            >
-              ★
-            </span>
-          ))}
+        <div
+          className={`mb-2 ${hasUserThought ? "cursor-not-allowed opacity-60" : ""}`}
+        >
+          {hasUserThought ? (
+            <StarRating value={userThought?.rating ?? 0} size="text-xl" />
+          ) : (
+            <StarRating
+              value={newRating ?? 0}
+              onChange={setNewRating}
+              size="text-xl"
+            />
+          )}
         </div>
         <textarea
-          className="w-full p-2 border-2 border-emerald-950 rounded-md bg-emerald-50 text-emerald-950"
+          className={fieldClass}
+          aria-label="Your thoughts"
           placeholder="Share your thoughts about this film (optional)"
           value={newComment}
           onChange={(e) => setNewComment(e.target.value)}
@@ -126,95 +237,86 @@ const Thoughts: React.FC<ThoughtsProps> = ({ filmId, refreshKey }) => {
         />
         <AuthActionGuard>
           <button
+            type="button"
             onClick={hasUserThought ? undefined : onShareThought}
             disabled={hasUserThought}
-            className={`mt-2 px-4 py-2 rounded-md font-freckle transition-transform ${
+            className={`mt-2 ${
               hasUserThought
-                ? "bg-gray-400 text-gray-200 cursor-not-allowed"
-                : "bg-emerald-950 text-emerald-50 hover:scale-105"
+                ? "px-4 py-2 rounded-lg bg-surface-2 text-muted text-sm cursor-not-allowed"
+                : primaryBtn
             }`}
           >
             {hasUserThought
-              ? "You already shared your thoughts here!"
-              : "Share Thought"}
+              ? "You already shared your thoughts here"
+              : "Share thought"}
           </button>
         </AuthActionGuard>
       </div>
 
       {!Array.isArray(thoughts) || thoughts.length === 0 ? (
-        <p className="text-emerald-950">No thoughts yet. Be the first!</p>
+        <p className="text-sm text-muted">No thoughts yet. Be the first!</p>
       ) : (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3">
           {sortedThoughts.map((thought: any) => {
             const isUser = thought?.user?.username === userInfo?.username;
             const tid = thought?.id;
             const user = thought?.user ?? {};
-            const pfpPath = user?.pfp_path ?? "";
-            const publicUrl =
-              pfpPath && typeof pfpPath === "string"
-                ? `https://pfps.try-yugen.com/${pfpPath}?t=${Date.now()}`
-                : tempPFP;
-            const displayPfp = publicUrl || "/default-pfp.png";
 
             return (
               <div
                 key={tid}
-                className={`p-4 border-2 rounded-lg bg-emerald-50 text-emerald-950 transition-transform duration-200 ease-in-out hover:-translate-y-1 hover:shadow-[4px_4px_0_0_#064e3b] ${
-                  isUser
-                    ? "border-emerald-50 shadow-[0_0_10px_rgba(234,179,8,0.6)]"
-                    : "border-emerald-950"
+                className={`p-4 border rounded-lg bg-background text-foreground ${
+                  isUser ? "border-brand" : "border-border"
                 }`}
               >
-                <div
-                  className="flex items-center gap-3 mb-2"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    navigate(
-                      `/@?username=${encodeURIComponent(user?.username)}`,
-                    );
-                  }}
-                >
-                  <img
-                    src={displayPfp}
-                    alt={user?.username ?? "user"}
-                    onError={(e) => {
-                      const img = e.currentTarget;
-                      if (img.src !== tempPFP) {
-                        img.src = tempPFP;
-                      }
-                    }}
-                    className="w-8 h-8 rounded-full border border-emerald-950 cursor-pointer"
-                  />
-                  <span className="font-bold">
-                    @{user?.username ?? "unknown"}
-                  </span>
-                  <span className="ml-auto text-sm italic">
+                <div className="flex items-center gap-3 mb-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigate(
+                        `/@?username=${encodeURIComponent(user?.username)}`,
+                      )
+                    }
+                    className={`flex items-center gap-3 min-w-0 rounded-full cursor-pointer ${focusRing}`}
+                  >
+                    <img
+                      src={pfpUrl(user?.pfp_path)}
+                      alt=""
+                      onError={(e) => {
+                        const img = e.currentTarget;
+                        if (img.src !== tempPFP) {
+                          img.src = tempPFP;
+                        }
+                      }}
+                      className="w-8 h-8 rounded-full border border-border object-cover flex-shrink-0"
+                    />
+                    <span className="font-medium text-sm truncate">
+                      @{user?.username ?? "unknown"}
+                    </span>
+                  </button>
+                  <span className="ml-auto text-xs text-muted">
                     {thought?.created_at
                       ? new Date(thought.created_at).toLocaleDateString()
                       : ""}
                   </span>
                 </div>
 
-                <div className="flex items-center space-x-1 mb-2">
-                  {[...Array(10)].map((_, i) => (
-                    <span
-                      key={i}
-                      className={`text-lg ${
-                        (thought?.rating ?? 0) > i
-                          ? "text-emerald-950"
-                          : "text-gray-300"
-                      }`}
-                    >
-                      ★
-                    </span>
-                  ))}
+                <div className="mb-2">
+                  <StarRating value={thought?.rating ?? 0} />
                 </div>
 
-                {thought?.comment && <p className="mb-2">{thought.comment}</p>}
+                {thought?.comment && (
+                  <p className="mb-2 text-sm leading-relaxed">
+                    {thought.comment}
+                  </p>
+                )}
 
-                <div className="flex items-center gap-2 text-sm">
+                <div className="flex items-center gap-1 text-sm">
                   <AuthActionGuard>
                     <button
+                      type="button"
+                      aria-label="Upvote"
+                      aria-pressed={!!activeIcon[`thought-up-${tid}`]}
                       onClick={() =>
                         handleVote(
                           "upvote",
@@ -222,18 +324,20 @@ const Thoughts: React.FC<ThoughtsProps> = ({ filmId, refreshKey }) => {
                           `thought-up-${tid}`,
                         )
                       }
-                      className={`flex items-center gap-1 px-2 py-1 rounded-full transition-transform hover:scale-105 ${
+                      className={
                         activeIcon[`thought-up-${tid}`]
-                          ? "bg-emerald-950 text-emerald-50"
-                          : "text-emerald-950"
-                      }`}
+                          ? actionActive
+                          : actionBase
+                      }
                     >
-                      <FiThumbsUp className="stroke-[2.5]" />{" "}
-                      {thought?.upvotes ?? 0}
+                      <FiThumbsUp /> {thought?.upvotes ?? 0}
                     </button>
                   </AuthActionGuard>
                   <AuthActionGuard>
                     <button
+                      type="button"
+                      aria-label="Downvote"
+                      aria-pressed={!!activeIcon[`thought-down-${tid}`]}
                       onClick={() =>
                         handleVote(
                           "downvote",
@@ -241,30 +345,33 @@ const Thoughts: React.FC<ThoughtsProps> = ({ filmId, refreshKey }) => {
                           `thought-down-${tid}`,
                         )
                       }
-                      className={`flex items-center gap-1 px-2 py-1 rounded-full transition-transform hover:scale-105 ${
+                      className={
                         activeIcon[`thought-down-${tid}`]
-                          ? "bg-emerald-950 text-emerald-50"
-                          : "text-emerald-950"
-                      }`}
+                          ? actionActive
+                          : actionBase
+                      }
                     >
-                      <FiThumbsDown className="stroke-[2.5]" />{" "}
-                      {thought?.downvotes ?? 0}
+                      <FiThumbsDown /> {thought?.downvotes ?? 0}
                     </button>
                   </AuthActionGuard>
                   <AuthActionGuard>
                     <button
+                      type="button"
+                      aria-label="Reply"
                       onClick={() => {
                         setReplyToID(tid);
                         setReplyToUsername(user?.username ?? "");
                         setOpen(true);
                       }}
-                      className="flex items-center gap-1 px-2 py-1 rounded-full text-emerald-950 hover:scale-105 transition-transform"
+                      className={actionBase}
                     >
-                      <FiMessageSquare className="stroke-[2.5]" /> Reply
+                      <FiMessageSquare /> Reply
                     </button>
                   </AuthActionGuard>
                   {user?.username && user?.username === userInfo?.username && (
                     <button
+                      type="button"
+                      aria-label="Delete thought"
                       onClick={() => {
                         setConfirmMessage(
                           "Are you sure you want to delete this thought? This action cannot be undone.",
@@ -272,36 +379,41 @@ const Thoughts: React.FC<ThoughtsProps> = ({ filmId, refreshKey }) => {
                         setConfirmAction(() => () => handleDelete(tid));
                         setConfirmOpen(true);
                       }}
-                      className="flex items-center gap-1 px-2 py-1 rounded-full text-emerald-950 hover:scale-105 transition-transform"
+                      className={actionDanger}
                     >
-                      <FiTrash className="stroke-[2.5]" />{" "}
+                      <FiTrash />
                       <span className="hidden sm:inline">Delete</span>
                     </button>
                   )}
                   {user?.username && user?.username !== userInfo?.username && (
                     <AuthActionGuard>
                       <button
+                        type="button"
+                        aria-label={
+                          flaggedItems[`thought-${tid}`]
+                            ? "Already flagged"
+                            : "Flag thought"
+                        }
                         disabled={flaggedItems[`thought-${tid}`]}
                         onClick={() => {
                           setFlagTargetId(tid);
                           setFlagTargetType("thought");
                           setFlagModalOpen(true);
                         }}
-                        className={`flex items-center gap-1 px-2 py-1 rounded-full transition-transform hover:scale-105 ${
+                        className={
                           flaggedItems[`thought-${tid}`]
-                            ? "bg-red-800 text-white cursor-not-allowed"
-                            : "text-emerald-950"
-                        }`}
+                            ? actionFlagged
+                            : actionDanger
+                        }
                       >
                         {flaggedItems[`thought-${tid}`] ? (
                           <>
-                            <FiFlag className="stroke-[2.5]" />
-                            <FiCheck className="stroke-[2.5]" />
+                            <FiFlag />
+                            <FiCheck />
                           </>
                         ) : (
                           <>
-                            {" "}
-                            <FiFlag className="stroke-[2.5]" />{" "}
+                            <FiFlag />
                             <span className="hidden sm:inline">Flag</span>
                           </>
                         )}
@@ -311,12 +423,14 @@ const Thoughts: React.FC<ThoughtsProps> = ({ filmId, refreshKey }) => {
                 </div>
 
                 <button
+                  type="button"
+                  aria-expanded={!!repliesVisible[tid]}
                   onClick={() => toggleReplies(tid)}
-                  className="mt-2 text-emerald-950 font-freckle hover:scale-105 transition-transform"
+                  className={`mt-2 text-sm text-muted hover:text-foreground transition-colors rounded cursor-pointer ${focusRing}`}
                 >
                   {repliesVisible[tid]
-                    ? "Hide Replies"
-                    : `Show Replies (${
+                    ? "Hide replies"
+                    : `Show replies (${
                         Array.isArray(thought?.replies)
                           ? thought.replies.length
                           : 0
@@ -324,46 +438,54 @@ const Thoughts: React.FC<ThoughtsProps> = ({ filmId, refreshKey }) => {
                 </button>
 
                 {repliesVisible[tid] && (
-                  <div className="mt-2 ml-6 flex flex-col gap-2">
+                  <div className="mt-2 ml-2 sm:ml-4 pl-3 border-l border-border flex flex-col gap-2">
                     {Array.isArray(thought?.replies) &&
                       thought.replies
                         .slice(0, replyDisplayCount[tid] || 2)
                         .map((reply: any) => {
                           const rid = reply?.id;
                           const rUser = reply?.user ?? {};
-                          const rPfpPath = rUser?.pfp_path ?? "";
-                          const rUrl =
-                            rPfpPath && typeof rPfpPath === "string"
-                              ? `https://pfps.try-yugen.com/${rPfpPath}?t=${Date.now()}`
-                              : tempPFP;
 
                           return (
                             <div
                               key={rid}
-                              className="p-2 border-2 border-emerald-950 rounded-md bg-emerald-50 text-emerald-950
-                                   transition-transform duration-200 ease-in-out hover:-translate-y-1 hover:shadow-[3px_3px_0_0_#064e3b]"
+                              className="p-3 border border-border rounded-md bg-surface"
                             >
                               <div className="flex items-center gap-2">
                                 <img
-                                  src={rUrl}
+                                  src={pfpUrl(rUser?.pfp_path)}
                                   onError={(e) => {
                                     const img = e.currentTarget;
                                     if (img.src !== tempPFP) {
                                       img.src = tempPFP;
                                     }
                                   }}
-                                  alt={rUser?.username ?? "user"}
-                                  className="w-6 h-6 rounded-full border border-emerald-950 cursor-pointer"
+                                  alt=""
+                                  className="w-6 h-6 rounded-full border border-border object-cover"
                                 />
-                                <span className="font-bold">
+                                <span className="font-medium text-sm">
                                   @{rUser?.username ?? "unknown"}
+                                </span>
+                                <span className="ml-auto text-xs text-muted">
+                                  {reply?.created_at
+                                    ? new Date(
+                                        reply.created_at,
+                                      ).toLocaleDateString()
+                                    : ""}
                                 </span>
                               </div>
 
-                              <p className="mt-1">{reply?.comment}</p>
+                              <p className="mt-1 text-sm leading-relaxed">
+                                {reply?.comment}
+                              </p>
 
                               <div className="flex items-center gap-1 text-sm mt-1">
                                 <button
+                                  type="button"
+                                  aria-label="Upvote reply"
+                                  aria-pressed={
+                                    !!replyActive[`reply-up-${rid}`]
+                                  }
                                   onClick={() =>
                                     replyVote(
                                       "upvote",
@@ -371,17 +493,21 @@ const Thoughts: React.FC<ThoughtsProps> = ({ filmId, refreshKey }) => {
                                       `reply-up-${rid}`,
                                     )
                                   }
-                                  className={`flex items-center gap-1 px-2 py-1 rounded-full transition-transform hover:scale-105 ${
+                                  className={
                                     replyActive[`reply-up-${rid}`]
-                                      ? "bg-emerald-950 text-emerald-50"
-                                      : "text-emerald-950"
-                                  }`}
+                                      ? actionActive
+                                      : actionBase
+                                  }
                                 >
-                                  <FiThumbsUp className="stroke-[2.5]" />{" "}
-                                  {reply?.upvotes ?? 0}
+                                  <FiThumbsUp /> {reply?.upvotes ?? 0}
                                 </button>
 
                                 <button
+                                  type="button"
+                                  aria-label="Downvote reply"
+                                  aria-pressed={
+                                    !!replyActive[`reply-down-${rid}`]
+                                  }
                                   onClick={() =>
                                     replyVote(
                                       "downvote",
@@ -389,19 +515,20 @@ const Thoughts: React.FC<ThoughtsProps> = ({ filmId, refreshKey }) => {
                                       `reply-down-${rid}`,
                                     )
                                   }
-                                  className={`flex items-center gap-1 px-2 py-1 rounded-full transition-transform hover:scale-105 ${
+                                  className={
                                     replyActive[`reply-down-${rid}`]
-                                      ? "bg-emerald-950 text-emerald-50"
-                                      : "text-emerald-950"
-                                  }`}
+                                      ? actionActive
+                                      : actionBase
+                                  }
                                 >
-                                  <FiThumbsDown className="stroke-[2.5]" />{" "}
-                                  {reply?.downvotes ?? 0}
+                                  <FiThumbsDown /> {reply?.downvotes ?? 0}
                                 </button>
 
                                 {rUser?.username &&
                                   rUser?.username === userInfo?.username && (
                                     <button
+                                      type="button"
+                                      aria-label="Delete reply"
                                       onClick={() => {
                                         setConfirmMessage(
                                           "Are you sure you want to delete this reply? This action cannot be undone.",
@@ -411,17 +538,18 @@ const Thoughts: React.FC<ThoughtsProps> = ({ filmId, refreshKey }) => {
                                         );
                                         setConfirmOpen(true);
                                       }}
-                                      className="flex items-center gap-1 px-2 py-1 rounded-full text-emerald-950 hover:scale-105 transition-transform"
+                                      className={actionDanger}
                                     >
-                                      <FiTrash className="stroke-[2.5]" />{" "}
+                                      <FiTrash />
                                       <span className="hidden sm:inline">
                                         Delete
                                       </span>
                                     </button>
                                   )}
                                 {rUser?.username &&
-                                  rUser?.username != userInfo?.username && (
+                                  rUser?.username !== userInfo?.username && (
                                     <button
+                                      type="button"
                                       onClick={() => {
                                         setFlagTargetReply(rid);
                                         setFlagReason("spam");
@@ -430,30 +558,28 @@ const Thoughts: React.FC<ThoughtsProps> = ({ filmId, refreshKey }) => {
                                       disabled={
                                         replyFlags[`reply-flag-${rid}`] === true
                                       }
-                                      className={`flex items-center gap-1 px-2 py-1 rounded-full transition-transform hover:scale-105 ${
+                                      className={
                                         replyFlags[`reply-flag-${rid}`]
-                                          ? "bg-gray-300 text-gray-600 cursor-not-allowed"
-                                          : "text-emerald-950"
-                                      }`}
+                                          ? actionFlagged
+                                          : actionDanger
+                                      }
+                                      aria-label={
+                                        replyFlags[`reply-flag-${rid}`]
+                                          ? "Already flagged"
+                                          : "Flag reply"
+                                      }
                                       title={
                                         replyFlags[`reply-flag-${rid}`]
                                           ? "Already flagged"
                                           : "Flag"
                                       }
                                     >
-                                      <FiFlag className="stroke-[2.5]" />{" "}
+                                      <FiFlag />
                                       <span className="hidden sm:inline">
                                         Flag
                                       </span>
                                     </button>
                                   )}
-                                <span className="ml-auto text-xs italic">
-                                  {reply?.created_at
-                                    ? new Date(
-                                        reply.created_at,
-                                      ).toLocaleDateString()
-                                    : ""}
-                                </span>
                               </div>
                             </div>
                           );
@@ -463,15 +589,16 @@ const Thoughts: React.FC<ThoughtsProps> = ({ filmId, refreshKey }) => {
                       thought.replies.length >
                         (replyDisplayCount[tid] || 2) && (
                         <button
+                          type="button"
                           onClick={() =>
                             setReplyDisplayCount((prev) => ({
                               ...prev,
                               [tid]: (prev[tid] || 2) + 5,
                             }))
                           }
-                          className="mt-2 text-emerald-950 font-freckle hover:scale-105 transition-transform"
+                          className={`self-start mt-1 text-sm text-muted hover:text-foreground transition-colors rounded cursor-pointer ${focusRing}`}
                         >
-                          Show More Replies
+                          Show more replies
                         </button>
                       )}
                   </div>
@@ -482,6 +609,7 @@ const Thoughts: React.FC<ThoughtsProps> = ({ filmId, refreshKey }) => {
         </div>
       )}
 
+      {/* Reply form (MUI dialog, as before) */}
       <Dialog
         fullScreen
         open={open}
@@ -495,8 +623,7 @@ const Thoughts: React.FC<ThoughtsProps> = ({ filmId, refreshKey }) => {
           },
           "& .MuiPaper-root": {
             backgroundColor: "transparent",
-            boxShadow:
-              "0 10px 20px rgba(0,0,0,0.15), 0 6px 6px rgba(0,0,0,0.10)",
+            boxShadow: "none",
             display: "flex",
             justifyContent: "center",
             alignItems: "center",
@@ -516,18 +643,24 @@ const Thoughts: React.FC<ThoughtsProps> = ({ filmId, refreshKey }) => {
         </div>
       </Dialog>
 
+      {/* Flag a thought */}
       {flagModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="flex flex-col gap-4 p-6 rounded-2xl border-4 border-emerald-950 bg-red-200 shadow-[6px_6px_0_#064e3b]">
-            <h3 className="font-freckle text-xl mb-4">Report this content</h3>
-
-            <label className="block text-sm font-semibold mb-2">
-              Choose a reason:
+        <ModalShell
+          title="Report this content"
+          onClose={() => setFlagModalOpen(false)}
+        >
+          <div className="flex flex-col gap-1.5 mb-5">
+            <label
+              htmlFor="flag-thought-reason"
+              className="text-sm font-medium"
+            >
+              Choose a reason
             </label>
             <select
+              id="flag-thought-reason"
               value={flagReason}
               onChange={(e) => setFlagReason(e.target.value)}
-              className="w-full p-2 border-2 border-emerald-950 rounded-md mb-4"
+              className={fieldClass}
             >
               <option value="">Select reason</option>
               <option value="spam">Spam or misleading</option>
@@ -535,109 +668,113 @@ const Thoughts: React.FC<ThoughtsProps> = ({ filmId, refreshKey }) => {
               <option value="explicit">Explicit or violent content</option>
               <option value="other">Other</option>
             </select>
-
-            <div className="flex justify-end gap-3">
-              <button
-                onClick={() => setFlagModalOpen(false)}
-                className="px-4 py-2 border-2 border-emerald-950 rounded-md hover:bg-gray-100"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={async () => {
-                  if (!flagReason) return toast.warn("Please select a reason");
-                  await handleFlagThought(flagTargetId!, flagReason);
-                  setFlagModalOpen(false);
-                  setFlagReason("");
-                }}
-                className="px-4 py-2 bg-emerald-950 text-emerald-50 rounded-md hover:scale-105 transition-transform"
-              >
-                Submit
-              </button>
-            </div>
           </div>
-        </div>
-      )}
-      {flagOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-md bg-white  rounded-lg p-6 shadow-lg">
-            <h3 className="text-lg font-semibold text-emerald-950 mb-3">
-              Flag Reply
-            </h3>
-            <p className="text-sm text-gray-600 mb-4">
-              Why are you flagging this reply?
-            </p>
 
-            <select
-              value={flagReason}
-              onChange={(e) => setFlagReason(e.target.value)}
-              className="w-full border-2 border-emerald-950 rounded px-3 py-2 mb-4"
+          <div className="flex justify-end gap-3">
+            <button
+              type="button"
+              onClick={() => setFlagModalOpen(false)}
+              className={secondaryBtn}
             >
-              <option value="spam">Spam</option>
-              <option value="harassment">Harassment / hate</option>
-              <option value="explicit">Explicit content</option>
-              <option value="other">Other</option>
-            </select>
-
-            <div className="flex justify-end gap-3">
-              <button
-                onClick={() => setFlagOpen(false)}
-                className="px-4 py-2 rounded border border-gray-300"
-              >
-                Cancel
-              </button>
-
-              <button
-                onClick={async () => {
-                  if (!flagTargetReply) return;
-                  try {
-                    await handleFlagReply(flagTargetReply, flagReason);
-                    setFlagOpen(false);
-                  } catch (err) {
-                    console.error("Flag modal error:", err);
-                  }
-                }}
-                className="px-4 py-2 rounded bg-emerald-950 text-white"
-              >
-                Submit Flag
-              </button>
-            </div>
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                if (!flagReason) return toast.warn("Please select a reason");
+                await handleFlagThought(flagTargetId!, flagReason);
+                setFlagModalOpen(false);
+                setFlagReason("");
+              }}
+              className={primaryBtn}
+            >
+              Submit
+            </button>
           </div>
-        </div>
+        </ModalShell>
       )}
-      {confirmOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-emerald-50 border-4 border-emerald-950 rounded-2xl p-6 max-w-sm w-full shadow-[6px_6px_0_#064e3b]">
-            <h3 className="font-freckle text-xl text-emerald-950 mb-2">
-              Confirm Deletion
-            </h3>
 
-            <p className="text-emerald-950 mb-6">{confirmMessage}</p>
+      {/* Flag a reply */}
+      {flagOpen && (
+        <ModalShell title="Flag reply" onClose={() => setFlagOpen(false)}>
+          <p className="text-sm text-muted mb-4">
+            Why are you flagging this reply?
+          </p>
+          <select
+            aria-label="Reason for flagging"
+            value={flagReason}
+            onChange={(e) => setFlagReason(e.target.value)}
+            className={`${fieldClass} mb-5`}
+          >
+            <option value="spam">Spam</option>
+            <option value="harassment">Harassment / hate</option>
+            <option value="explicit">Explicit content</option>
+            <option value="other">Other</option>
+          </select>
 
-            <div className="flex justify-end gap-3">
-              <button
-                onClick={() => {
-                  setConfirmOpen(false);
-                  setConfirmAction(null);
-                }}
-                className="px-4 py-2 border-2 border-emerald-950 rounded-md hover:bg-gray-100 transition"
-              >
-                Cancel
-              </button>
-
-              <button
-                onClick={() => {
-                  confirmAction?.();
-                  setConfirmOpen(false);
-                  setConfirmAction(null);
-                }}
-                className="px-4 py-2 bg-red-700 text-white rounded-md hover:scale-105 transition-transform"
-              >
-                Delete
-              </button>
-            </div>
+          <div className="flex justify-end gap-3">
+            <button
+              type="button"
+              onClick={() => setFlagOpen(false)}
+              className={secondaryBtn}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                if (!flagTargetReply) return;
+                try {
+                  await handleFlagReply(flagTargetReply, flagReason);
+                  setFlagOpen(false);
+                } catch (err) {
+                  console.error("Flag modal error:", err);
+                }
+              }}
+              className={primaryBtn}
+            >
+              Submit flag
+            </button>
           </div>
-        </div>
+        </ModalShell>
+      )}
+
+      {/* Confirm deletion */}
+      {confirmOpen && (
+        <ModalShell
+          title="Confirm deletion"
+          onClose={() => {
+            setConfirmOpen(false);
+            setConfirmAction(null);
+          }}
+        >
+          <p className="text-sm text-muted mb-6">{confirmMessage}</p>
+
+          <div className="flex justify-end gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setConfirmOpen(false);
+                setConfirmAction(null);
+              }}
+              className={secondaryBtn}
+            >
+              Cancel
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                confirmAction?.();
+                setConfirmOpen(false);
+                setConfirmAction(null);
+              }}
+              className={dangerBtn}
+            >
+              Delete
+            </button>
+          </div>
+        </ModalShell>
       )}
     </div>
   );

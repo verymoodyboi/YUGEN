@@ -5,10 +5,29 @@ import EditFilm from "../../editFilm/components/EditFilm";
 import { useUpload } from "../../upload/hooks/useUpload";
 import tempPoster from "../../../YugenAssits/Cover_Placeholder.png";
 import { useNavigate } from "react-router-dom";
+
 interface UploadFilmCardProps {
   film: any;
   uploadProgress?: number;
 }
+
+type Tone = "danger" | "warning" | "info";
+
+// Written out in full so Tailwind can see every class.
+const TONE_CARD: Record<Tone, string> = {
+  danger: "border-red-500/50 bg-red-500/5",
+  warning: "border-amber-500/50 bg-amber-500/5",
+  info: "border-emerald-500/50 bg-emerald-500/5",
+};
+
+const TONE_TEXT: Record<Tone, string> = {
+  danger: "text-red-700 dark:text-red-400",
+  warning: "text-amber-700 dark:text-amber-400",
+  info: "text-emerald-700 dark:text-emerald-400",
+};
+
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 const UploadFilmCard: React.FC<UploadFilmCardProps> = ({ film }) => {
   const [openEdit, setOpenEdit] = useState(false);
@@ -21,90 +40,107 @@ const UploadFilmCard: React.FC<UploadFilmCardProps> = ({ film }) => {
   const isUnderReview = ["under_review", "queued"].includes(
     film.moderation_status,
   );
-  const isUploading = ["uploading"].includes(film.moderation_status);
+  const isUploading = film.moderation_status === "uploading";
   const isUploadError = film.moderation_status === "upload_error";
   const isQualityControl = film.moderation_status === "quality_control";
   const navigate = useNavigate();
+
+  // Same precedence as before: error, uploading, quality control, flagged, review
+  const tone: Tone | null = isUploadError
+    ? "danger"
+    : isUploading
+      ? "info"
+      : isQualityControl
+        ? "info"
+        : isFlagged
+          ? "danger"
+          : isUnderReview
+            ? "warning"
+            : null;
+
+  // Only a film with no special state can be opened
+  const isNavigable = tone === null;
+
   const handleClick = () => {
-    if (isUploadError) {
-      // Handle upload error
-    } else if (isUploading) {
-      // Handle uploading
-    } else if (isQualityControl) {
-      // Handle quality control
-    } else if (isFlagged) {
-      // Handle flagged
-    } else if (isUnderReview) {
-      // Handle under review
-    } else {
-      // None of the states are true — navigate
+    if (isNavigable) {
       navigate(`/watch?uuid=${encodeURIComponent(film.film_uuid)}`);
     }
   };
 
-  const cardClass = isUploadError
-    ? "bg-red-100 border-red-700"
-    : isUploading
-      ? "bg-blue-50 border-blue-600 animate-pulse"
-      : isQualityControl
-        ? "bg-blue-100 border-blue-700 hover:bg-blue-200"
-        : isFlagged
-          ? "bg-red-50 border-red-700 hover:bg-red-100"
-          : isUnderReview
-            ? "bg-yellow-50 border-yellow-600 hover:bg-yellow-100"
-            : "bg-emerald-50 border-emerald-950 hover:bg-emerald-100";
+  const cardClass = tone
+    ? TONE_CARD[tone]
+    : "border-border bg-surface hover:border-foreground/30";
 
   return (
     <div
       onClick={handleClick}
-      className={`flex flex-col md:flex-row items-center gap-4 p-3 rounded-lg border-2 transition-all ${cardClass}`}
+      {...(isNavigable
+        ? {
+            role: "button",
+            tabIndex: 0,
+            onKeyDown: (e: React.KeyboardEvent) => {
+              if (e.target !== e.currentTarget) return;
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                handleClick();
+              }
+            },
+          }
+        : {})}
+      className={`flex flex-col md:flex-row items-center gap-4 p-3 rounded-lg border text-foreground transition-colors duration-200 ${cardClass} ${
+        isNavigable ? `cursor-pointer ${focusRing}` : ""
+      }`}
     >
-      <div className="relative w-20 h-28 flex flex-col">
+      <div className="relative w-20 h-28 flex flex-col flex-shrink-0">
         {isUploading || !posterUrl ? (
-          <div className="w-full h-full flex items-center justify-center bg-blue-100 border border-blue-600 rounded-md animate-pulse">
-            <FiImage className="text-blue-700" size={28} />
+          <div className="w-full h-full flex items-center justify-center bg-surface-2 border border-border rounded-md animate-pulse">
+            <FiImage className="text-muted" size={28} />
           </div>
         ) : (
           <img
             src={posterUrl}
             alt={film.film_title}
-            className="w-full h-full object-cover rounded-md border border-emerald-950"
+            className="w-full h-full object-cover rounded-md border border-border"
           />
         )}
 
         {isUploading && (
-          <div className="mt-1 w-full h-2 bg-blue-200 rounded">
+          <div
+            role="progressbar"
+            aria-valuenow={uploadProgress}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            className="mt-1 w-full h-1.5 bg-surface-2 rounded"
+          >
             <div
-              className="h-full bg-blue-600 rounded transition-all"
+              className="h-full bg-brand rounded transition-all"
               style={{ width: `${uploadProgress}%` }}
             />
           </div>
         )}
       </div>
 
-      <div className="flex-1 text-left">
-        <h3 className="font-freckle text-lg text-emerald-950">
-          {film.film_title}
-        </h3>
-        <p className="text-sm text-emerald-900">
+      <div className="flex-1 min-w-0 text-left">
+        <h3 className="text-base font-medium truncate">{film.film_title}</h3>
+        <p className="text-sm text-muted">
           Uploaded:{" "}
           {film.release_date
             ? new Date(film.release_date).toLocaleDateString()
             : "N/A"}
         </p>
-        <p className="text-sm text-emerald-900">Views: {film.views ?? 0}</p>
-        <p className="flex items-center gap-1 text-sm text-emerald-900">
-          <FiStar className="text-yellow-600" /> {film.avg_rating ?? "N/A"}
+        <p className="text-sm text-muted">Views: {film.views ?? 0}</p>
+        <p className="flex items-center gap-1 text-sm text-muted">
+          <FiStar /> {film.avg_rating ?? "N/A"}
         </p>
 
         {isUploadError && (
-          <p className="text-sm text-red-800 font-semibold mt-1">
+          <p className={`text-sm font-medium mt-1 ${TONE_TEXT.danger}`}>
             Upload failed. Please review the error report.
           </p>
         )}
 
         {isFlagged && (
-          <p className="text-sm text-red-800 font-semibold mt-1">
+          <p className={`text-sm font-medium mt-1 ${TONE_TEXT.danger}`}>
             This film was{" "}
             {film.flag_reason ? (
               <>flagged due to {film.flag_reason}</>
@@ -116,32 +152,34 @@ const UploadFilmCard: React.FC<UploadFilmCardProps> = ({ film }) => {
           </p>
         )}
         {isQualityControl && (
-          <p className="text-sm text-blue-800 font-semibold mt-1">
+          <p className={`text-sm font-medium mt-1 ${TONE_TEXT.info}`}>
             This film has passed automated checks and is currently under manual
             quality control by our moderation team.
           </p>
         )}
         {isUnderReview && (
-          <p className="text-sm text-yellow-800 font-semibold mt-1">
+          <p className={`text-sm font-medium mt-1 ${TONE_TEXT.warning}`}>
             This film is being scanned for inappropriate content. It may take a
             couple of minutes before it is visible to the public.
           </p>
         )}
 
         {isUploading && (
-          <p className="text-sm text-blue-700 font-semibold mt-1">
+          <p className={`text-sm font-medium mt-1 ${TONE_TEXT.info}`}>
             Uploading… {uploadProgress}% completed
           </p>
         )}
       </div>
 
       <button
-        className={`transition ml-2 ${
+        type="button"
+        className={`ml-2 p-1 rounded-full transition-colors ${focusRing} ${
           isUploadError
-            ? "text-red-700 hover:text-red-500"
-            : "text-emerald-950 hover:text-emerald-700"
+            ? "text-red-600 dark:text-red-400 hover:text-red-500"
+            : "text-muted hover:text-foreground"
         }`}
         title={isUploadError ? "Open Error Report" : "Edit"}
+        aria-label={isUploadError ? "Open error report" : "Edit film"}
         onClick={(e) => {
           e.stopPropagation();
           setOpenEdit(true);
@@ -152,9 +190,12 @@ const UploadFilmCard: React.FC<UploadFilmCardProps> = ({ film }) => {
 
       {openEdit &&
         createPortal(
-          <div className="fixed inset-0 flex items-center justify-center bg-black/40 z-50">
+          <div
+            className="fixed inset-0 flex items-center justify-center bg-black/50 z-50"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div
-              className="bg-emerald-50 border-2 border-emerald-950 rounded-lg p-3 w-full h-full overflow-y-auto"
+              className="bg-background text-foreground border border-border rounded-lg p-3 w-full h-full overflow-y-auto"
               onClick={(e) => e.stopPropagation()}
             >
               <EditFilm onDone={() => setOpenEdit(false)} filmInfo={film} />

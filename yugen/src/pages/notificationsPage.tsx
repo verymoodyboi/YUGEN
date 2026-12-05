@@ -30,13 +30,13 @@ const NotificationsPage: React.FC = () => {
 
   return (
     <>
-      <div className="flex flex-col h-full w-full font-freckle text-emerald-950 ">
+      <div className="flex flex-col h-full w-full text-foreground">
         {/* Header Section */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-2">
-          <h1 className="text-4xl font-bold border-b-4 border-emerald-950  pb-2">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 mb-4">
+          <h1 className="text-2xl font-semibold tracking-tight">
             Notifications
           </h1>
-          <p className="text-sm text-emerald-900/70  mt-2 sm:mt-0">
+          <p className="text-sm text-muted">
             Catch up on the latest stories from your favourite storytellers
           </p>
         </div>
@@ -45,14 +45,14 @@ const NotificationsPage: React.FC = () => {
         {notificationsLoading ? (
           <Loading />
         ) : notifications.length === 0 ? (
-          <p className="text-emerald-900">No notifications yet.</p>
+          <p className="text-sm text-muted">No notifications yet.</p>
         ) : (
           <ul className="space-y-3">
             {notifications.map((film) => (
               <li
                 key={film.film_uuid}
                 onClick={() => navigate(`/watch?uuid=${film.film_uuid}`)}
-                className="flex items-start gap-4 p-4 rounded-2xl border-2 border-emerald-950 bg-emerald-50 hover:bg-emerald-100 cursor-pointer transition-transform hover:scale-[1.01] shadow-[4px_4px_0_#064e3b]"
+                className="flex items-start gap-4 p-4 rounded-xl border border-border bg-surface hover:bg-surface-2 cursor-pointer transition-colors"
               >
                 {/* Poster */}
                 <img
@@ -68,17 +68,17 @@ const NotificationsPage: React.FC = () => {
                     }
                   }}
                   alt={film.film_title}
-                  className="w-20 rounded-lg aspect-[2/3] object-cover border-2 border-emerald-950"
+                  className="w-20 rounded-md aspect-[2/3] object-cover border border-border"
                 />
 
                 {/* Info */}
                 <div className="flex justify-between flex-1">
                   {/* Film info */}
                   <div>
-                    <h3 className="text-xl text-emerald-950">
+                    <h3 className="text-base font-semibold">
                       {film.film_title}
                     </h3>
-                    <p className="text-emerald-900/80 text-sm">
+                    <p className="text-muted text-sm">
                       {Array.isArray(film.film_genre) &&
                       film.film_genre.length > 0
                         ? film.film_genre
@@ -91,7 +91,7 @@ const NotificationsPage: React.FC = () => {
                         : "No genre"}
                     </p>
 
-                    <p className="text-emerald-900/70 text-sm italic">
+                    <p className="text-muted text-sm">
                       {formatRelativeTime(film.release_date)}
                     </p>
                   </div>
@@ -111,12 +111,12 @@ const NotificationsPage: React.FC = () => {
                         }
                       }}
                       alt={film.uploader_username}
-                      className="w-12 h-12 rounded-full border-2 border-emerald-950 object-cover mb-1"
+                      className="w-12 h-12 rounded-full border border-border object-cover mb-1"
                     />
-                    <p className="text-emerald-950 text-sm">
+                    <p className="text-foreground text-sm">
                       {film.uploader_fname} {film.uploader_lname}
                     </p>
-                    <p className="text-emerald-900/70 text-xs italic">
+                    <p className="text-muted text-xs">
                       @{film.uploader_username}
                     </p>
                   </div>
