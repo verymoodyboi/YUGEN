@@ -15,9 +15,9 @@ export default function AppLayout() {
     // so it is exactly the visible height regardless of html / body / #root
     // styles, and the document never scrolls. <main> is the only thing that
     // scrolls, on mobile and desktop alike.
-    <div className="fixed inset-0 w-full flex flex-col bg-background text-foreground overflow-hidden">
+    <div className="fixed inset-0 w-full flex flex-col bg-background text-foreground overflow-hidden pt-[env(safe-area-inset-top)]">
       {/* Header */}
-      <header className="h-[80px] min-h-[80px] w-full border-b border-border flex items-center px-4">
+      <header className="relative h-[80px] min-h-[80px] w-full border-b border-border flex items-center px-4">
         <AccHub />
         <NavBar />
       </header>

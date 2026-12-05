@@ -77,6 +77,9 @@ body {
   margin: 0;
   padding: 0;
   overflow: hidden;
+  /* Set on <html> itself (not only <body>) so iOS Safari tints the status bar
+     and toolbar areas with the app color instead of white. */
+  background-color: var(--background);
 }
 
 #root {
@@ -87,6 +90,11 @@ body {
   padding: 0;
   overflow-x: hidden;
   overflow-y: auto;
+  /* With viewport-fit=cover the page can extend under the status bar and the
+     browser toolbar; keep content clear of them. These are 0 where the page
+     doesn't extend under them. */
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 /* On mobile, 100vh is taller than the visible area (browser toolbars).
