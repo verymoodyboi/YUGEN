@@ -11,11 +11,12 @@ export default function AppLayout() {
   const [openContact, setOpenContact] = useState(false);
 
   return (
-    // The shell is pinned to the viewport (fixed + inset-0) on every screen size,
-    // so it is exactly the visible height regardless of html / body / #root
-    // styles, and the document never scrolls. <main> is the only thing that
-    // scrolls, on mobile and desktop alike.
-    <div className="fixed inset-0 w-full flex flex-col bg-background text-foreground overflow-hidden pt-[env(safe-area-inset-top)]">
+    // Phones: the shell is at least the visible height and the document scrolls
+    // (so iOS Safari can extend the page under its bars). The body already
+    // pads for the notch / toolbar safe areas.
+    // Desktop (lg+): the shell is pinned to the viewport (fixed + inset-0) and
+    // <main> is the only thing that scrolls.
+    <div className="min-h-[var(--app-h)] w-full flex flex-col bg-background text-foreground overflow-x-clip lg:fixed lg:inset-0 lg:min-h-0 lg:overflow-hidden">
       {/* Header */}
       <header className="relative h-[80px] min-h-[80px] w-full border-b border-border flex items-center px-4">
         <AccHub />
@@ -34,10 +35,10 @@ export default function AppLayout() {
         </aside>
 
         {/* Main Content
-            - Scrolls on every screen size. pb reserves room for the floating
-              "Browse" button on mobile (adjust 5rem to its real height) plus
-              the safe area. */}
-        <main className="flex-1 min-h-0 min-w-0 overflow-y-auto overscroll-contain p-4 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-4 bg-background">
+            - Phones: the document scrolls; pb-20 reserves room for the floating
+              "Browse" button (adjust to its real height).
+            - Desktop: <main> scrolls inside the fixed shell. */}
+        <main className="flex-1 min-h-0 min-w-0 p-4 pb-20 lg:pb-4 lg:overflow-y-auto bg-background">
           <Outlet />
         </main>
       </div>

@@ -36,7 +36,7 @@ const AppLayout2: React.FC = () => {
   return (
     <div
       onMouseMove={handleMouseMove}
-      className="relative min-h-full overflow-hidden"
+      className="relative min-h-[var(--app-h)] lg:min-h-full overflow-hidden"
     >
       {/* Floating icons background */}
       {floatingIcons.map((icon) => (
