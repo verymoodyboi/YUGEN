@@ -214,7 +214,7 @@ function SideMenu({
       {!open && (
         <button
           className="
-            fixed bottom-6 left-6 z-50
+            fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-6 z-50
             py-2 px-5
             text-sm font-medium
             border border-border
@@ -241,7 +241,7 @@ function SideMenu({
         }}
       >
         <div
-          className={`absolute top-0 left-0 h-full w-64 bg-surface text-foreground
+          className={`absolute top-0 left-0 h-full w-64 bg-surface text-foreground pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]
       border-r border-border shadow-2xl transform transition-transform duration-300 ease-in-out
       ${open ? "translate-x-0" : "-translate-x-full"}`}
           onClick={(e) => e.stopPropagation()}
@@ -250,7 +250,7 @@ function SideMenu({
 
           <button
             aria-label="Close menu"
-            className="absolute top-3 right-3 rounded-md p-1.5 text-muted transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="absolute top-[calc(0.75rem+env(safe-area-inset-top))] right-3 rounded-md p-1.5 text-muted transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             onClick={() => setOpen(false)}
           >
             ✕
