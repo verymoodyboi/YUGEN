@@ -205,7 +205,7 @@
 .hamburger-line {
   width: 16px;
   height: 2px;
-  background: #033024;
+  background: var(--pill-text, currentColor);
   border-radius: 1px;
   transition: all 0.01s ease;
   transform-origin: center;
@@ -239,7 +239,7 @@
   padding: 12px 16px;
   color: var(--pill-text, #fff);
   background-color: var(--pill-bg, #fff);
-  border: #032a20 2px solid;
+  border: 1px solid var(--border, #e4e4e7);
   text-decoration: none;
   font-size: 16px;
   font-weight: 500;

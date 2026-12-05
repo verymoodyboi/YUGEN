@@ -2,9 +2,11 @@ import { Outlet } from "react-router-dom";
 import React, { useState } from "react";
 import { useTheme } from "../contexts/ThemeContext";
 
-// Logo variants: the dark logo reads on light backgrounds, the light one on dark.
-const LOGO_DARK = "https://assets.try-yugen.com/yugen_logo_dark.svg";
-const LOGO_LIGHT = "https://assets.try-yugen.com/yugen_logo_light.svg";
+// ASSUMPTION: a light-on-dark variant of the logo exists next to the current one.
+const LOGO_URL = {
+  light: "https://assets.try-yugen.com/yugen_logo_dark.svg",
+  dark: "https://assets.try-yugen.com/yugen_logo_light.svg",
+} as const;
 
 const floatingIcons = [
   { id: 1, top: "9%", left: "5%", scale: 1.4, rotate: -20, dx: 1, dy: 1 },
@@ -18,8 +20,8 @@ const floatingIcons = [
 ];
 
 const AppLayout2: React.FC = () => {
-  const [pos, setPos] = useState({ x: 0, y: 0 });
   const { resolvedTheme } = useTheme();
+  const [pos, setPos] = useState({ x: 0, y: 0 });
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const { clientX, clientY, currentTarget } = e;
@@ -34,18 +36,13 @@ const AppLayout2: React.FC = () => {
   return (
     <div
       onMouseMove={handleMouseMove}
-      className="relative min-h-screen overflow-hidden"
+      className="relative min-h-full overflow-hidden"
     >
       {/* Floating icons background */}
       {floatingIcons.map((icon) => (
         <div
           key={icon.id}
-          className={`
-            absolute pointer-events-none z-0
-            transition-transform duration-150 ease-out
-            opacity-10 lg:opacity-30
-            ${icon.id === 5 || icon.id === 6 ? "hidden lg:block" : ""}
-          `}
+          className="hidden lg:block absolute pointer-events-none z-0 transition-transform duration-150 ease-out opacity-10"
           style={{
             top: icon.top,
             left: icon.left,
@@ -58,7 +55,7 @@ const AppLayout2: React.FC = () => {
           }}
         >
           <img
-            src={resolvedTheme === "dark" ? LOGO_LIGHT : LOGO_DARK}
+            src={LOGO_URL[resolvedTheme]}
             alt=""
             className="min-w-[100px] min-h-[100px] object-contain"
           />
@@ -69,9 +66,6 @@ const AppLayout2: React.FC = () => {
       <div className="relative z-10">
         <Outlet />
       </div>
-
-      {/* Grain */}
-      <div className="absolute inset-0 pointer-events-none opacity-[0.07] bg-[url('/grain.png')] bg-repeat" />
     </div>
   );
 };
