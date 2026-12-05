@@ -12,6 +12,9 @@ interface PlaylistItemProps {
   onClick: () => void;
 }
 
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
 const PlaylistItem: React.FC<PlaylistItemProps> = ({
   pf,
   selected,
@@ -33,11 +36,25 @@ const PlaylistItem: React.FC<PlaylistItemProps> = ({
         : "")
     : tempPFP;
   const navigate = useNavigate();
+
   return (
     <div
+      role="button"
+      tabIndex={0}
+      aria-current={selected ? "true" : undefined}
       onClick={onClick}
-      className={`p-4 border-2 mt-2 border-emerald-950 rounded-lg bg-emerald-50 text-emerald-950 cursor-pointer transition-transform duration-200 ease-in-out hover:-translate-y-1 hover:shadow-[4px_4px_0_0_#064e3b] ${
-        selected ? "bg-emerald-100" : ""
+      onKeyDown={(e) => {
+        // Ignore keys coming from the nested uploader button
+        if (e.target !== e.currentTarget) return;
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onClick();
+        }
+      }}
+      className={`p-3 sm:p-4 border rounded-lg text-foreground cursor-pointer transition-colors duration-200 ${focusRing} ${
+        selected
+          ? "border-brand bg-surface-2"
+          : "border-border bg-surface hover:border-foreground/30"
       }`}
     >
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
@@ -50,18 +67,19 @@ const PlaylistItem: React.FC<PlaylistItemProps> = ({
               img.src = tempPoster;
             }
           }}
-          className="w-20 h-28 object-cover rounded-md border border-emerald-950 flex-shrink-0"
+          className="w-20 h-28 object-cover rounded-md border border-border flex-shrink-0"
         />
 
         <div className="flex-1 flex flex-col min-w-0">
-          <h3 className="font-freckle text-xl truncate">{film.film_title}</h3>
-          <p className="text-sm text-emerald-950/70 truncate">
+          <h3 className="text-base font-medium truncate">{film.film_title}</h3>
+          <p className="text-sm text-muted truncate">
             {film.film_genre || "No genre"}
           </p>
 
           {uploader?.username && (
-            <div
-              className="flex items-center gap-1 mt-1 w-full sm:w-32 flex-shrink-0"
+            <button
+              type="button"
+              className={`flex items-center gap-1.5 mt-1 w-full sm:w-32 flex-shrink-0 text-left text-muted hover:text-foreground transition-colors rounded-full ${focusRing}`}
               onClick={(e) => {
                 e.stopPropagation();
                 navigate(
@@ -77,8 +95,8 @@ const PlaylistItem: React.FC<PlaylistItemProps> = ({
                     img.src = tempPFP;
                   }
                 }}
-                alt="Uploader avatar"
-                className="w-5 h-5 rounded-full object-cover                                            flex-shrink-0"
+                alt=""
+                className="w-5 h-5 rounded-full object-cover flex-shrink-0"
               />
 
               <span className="text-[11px] truncate" title={uploader.username}>
@@ -86,11 +104,11 @@ const PlaylistItem: React.FC<PlaylistItemProps> = ({
                   ? `${uploader.username.slice(0, 10)}...`
                   : uploader.username}
               </span>
-            </div>
+            </button>
           )}
         </div>
 
-        <div className="flex sm:flex-col items-start sm:items-end gap-2 text-sm text-emerald-950 flex-shrink-0 mt-2 sm:mt-0">
+        <div className="flex sm:flex-col items-start sm:items-end gap-3 sm:gap-2 text-sm text-muted flex-shrink-0 mt-2 sm:mt-0">
           <div className="flex items-center gap-1">
             <FiEye size={16} /> <span>{film.view_count ?? 0}</span>
           </div>

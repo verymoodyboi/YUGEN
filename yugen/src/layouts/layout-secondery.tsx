@@ -1,5 +1,10 @@
 import { Outlet } from "react-router-dom";
 import React, { useState } from "react";
+import { useTheme } from "../contexts/ThemeContext";
+
+// Logo variants: the dark logo reads on light backgrounds, the light one on dark.
+const LOGO_DARK = "https://assets.try-yugen.com/yugen_logo_dark.svg";
+const LOGO_LIGHT = "https://assets.try-yugen.com/yugen_logo_light.svg";
 
 const floatingIcons = [
   { id: 1, top: "9%", left: "5%", scale: 1.4, rotate: -20, dx: 1, dy: 1 },
@@ -14,6 +19,7 @@ const floatingIcons = [
 
 const AppLayout2: React.FC = () => {
   const [pos, setPos] = useState({ x: 0, y: 0 });
+  const { resolvedTheme } = useTheme();
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const { clientX, clientY, currentTarget } = e;
@@ -52,7 +58,7 @@ const AppLayout2: React.FC = () => {
           }}
         >
           <img
-            src="https://assets.try-yugen.com/yugen_logo_dark.svg"
+            src={resolvedTheme === "dark" ? LOGO_LIGHT : LOGO_DARK}
             alt=""
             className="min-w-[100px] min-h-[100px] object-contain"
           />

@@ -17,12 +17,10 @@ const HistoryPage: React.FC = () => {
 
   return (
     <>
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between">
-        <h1 className="text-4xl font-bold border-b-4 border-emerald-950  pb-2">
-          Watch History
-        </h1>
-        <p className="text-sm text-emerald-900/70  mt-2 sm:mt-0">
-          Revisit the unforgetable stories you watched
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1">
+        <h1 className="text-2xl font-semibold tracking-tight">Watch History</h1>
+        <p className="text-sm text-muted">
+          Revisit the unforgettable stories you watched
         </p>
       </div>{" "}
       <div className="flex flex-col pt-4">
@@ -34,7 +32,7 @@ const HistoryPage: React.FC = () => {
           </p>
         )}
         {!loading && history.length === 0 && (
-          <p className="text-emerald-900 ">No films in your history yet.</p>
+          <p className="text-sm text-muted">No films in your history yet.</p>
         )}
         {!loading && history.length > 0 && (
           <div className="flex flex-col gap-10">
@@ -42,11 +40,11 @@ const HistoryPage: React.FC = () => {
               <div key={date}>
                 {/* Date divider */}
                 <div className="flex items-center my-4">
-                  <div className="flex-grow border-t border-emerald-950/20 " />
-                  <span className="px-4 font-freckle text-lg text-emerald-950 ">
+                  <div className="flex-grow border-t border-border" />
+                  <span className="px-4 text-sm font-medium text-muted">
                     {dayjs(date).format("MMMM D, YYYY")}
                   </span>
-                  <div className="flex-grow border-t border-emerald-950/20" />
+                  <div className="flex-grow border-t border-border" />
                 </div>
 
                 {/* Film scroll row */}

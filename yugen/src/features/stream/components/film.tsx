@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import { useState, Fragment } from "react";
+import { useMemo, useState, Fragment } from "react";
+import type { ReactNode } from "react";
 import {
   FiFlag,
   FiPlusSquare,
@@ -8,6 +9,9 @@ import {
   FiEye,
   FiStar,
   FiX,
+  FiFilm,
+  FiUsers,
+  FiChevronDown,
 } from "react-icons/fi";
 import { Dialog, Transition } from "@headlessui/react";
 
@@ -25,6 +29,64 @@ interface Props {
   filmId: string;
   onEnded?: () => void;
 }
+
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
+const iconButton = `p-2 rounded-full text-muted hover:text-foreground hover:bg-surface-2 transition-colors cursor-pointer ${focusRing}`;
+
+/* -------------------------------------------------------------------------- */
+/* Accordion section (Thesis / Cast / Crew)                                   */
+/* -------------------------------------------------------------------------- */
+
+interface AccordionSectionProps {
+  id: string;
+  title: string;
+  expanded: string | false;
+  onToggle: (id: string) => void;
+  children: ReactNode;
+}
+
+const AccordionSection = ({
+  id,
+  title,
+  expanded,
+  onToggle,
+  children,
+}: AccordionSectionProps) => {
+  const open = expanded === id;
+  return (
+    <div className="border border-border bg-surface rounded-xl">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={`film-${id}-panel`}
+        onClick={() => onToggle(id)}
+        className={`w-full flex items-center justify-between p-3 text-left font-medium rounded-xl hover:bg-surface-2 transition-colors cursor-pointer ${focusRing}`}
+      >
+        {title}
+        <FiChevronDown
+          className={`text-muted transition-transform duration-200 motion-reduce:transition-none ${
+            open ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+      {open && (
+        <div
+          id={`film-${id}-panel`}
+          role="region"
+          className="px-3 pb-3 text-sm text-foreground"
+        >
+          {children}
+        </div>
+      )}
+    </div>
+  );
+};
+
+/* -------------------------------------------------------------------------- */
+/* Page                                                                       */
+/* -------------------------------------------------------------------------- */
 
 const Film: React.FC<Props> = ({ filmId, onEnded }) => {
   const navigate = useNavigate();
@@ -47,14 +109,17 @@ const Film: React.FC<Props> = ({ filmId, onEnded }) => {
     handleIncrementView,
   } = useFilms({ filmId, getAccessToken });
 
+  // One cache-buster per film, so avatars don't reload on every render
+  const cacheBust = useMemo(() => Date.now(), [filmId]);
+
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-80 text-emerald-950">
+      <div className="flex items-center justify-center h-80 text-foreground">
         <Loading />
       </div>
     );
   }
-  //console.log("FilmPath being passed:", filmData?.film_path);
+
   const castArray = (() => {
     try {
       if (Array.isArray(filmData?.cast)) return filmData.cast;
@@ -75,39 +140,53 @@ const Film: React.FC<Props> = ({ filmId, onEnded }) => {
     }
   })();
 
+  const toggleSection = (id: string) =>
+    setExpanded((current) => (current === id ? false : id));
+
+  const goToUser = (uname: string) =>
+    navigate(
+      username === uname ? "/profile" : `/@?username=${encodeURIComponent(uname)}`,
+    );
+
+  const memberPfp = (pfp?: string) =>
+    pfp ? `https://pfps.try-yugen.com/${pfp}?t=${cacheBust}` : tempPFP;
+
   return (
-    <div className="flex flex-col gap-4 w-full overFlow-y-scrol">
+    <div className="flex flex-col gap-4 w-full text-foreground">
       {filmData && (
         <>
+          {/* Uploader */}
           <div className="flex items-center gap-4 p-2">
-            <img
-              src={
-                filmData?.uploader?.pfp_path
-                  ? `https://pfps.try-yugen.com/${filmData?.uploader.pfp_path}?t=${Date.now()}`
-                  : tempPFP
-              }
-              alt="pfp"
-              className="w-20 h-20 rounded-full border-2 border-emerald-950 cursor-pointer"
-              onClick={() => {
-                if (username === filmData?.uploader?.username) {
-                  navigate("/profile");
-                } else {
-                  navigate(
-                    `/@?username=${encodeURIComponent(
-                      filmData?.uploader?.username,
-                    )}`,
-                  );
+            <button
+              type="button"
+              aria-label={`Open @${filmData?.uploader?.username}'s profile`}
+              onClick={() => goToUser(filmData?.uploader?.username)}
+              className={`flex-shrink-0 rounded-full cursor-pointer ${focusRing}`}
+            >
+              <img
+                src={
+                  filmData?.uploader?.pfp_path
+                    ? `https://pfps.try-yugen.com/${filmData?.uploader.pfp_path}?t=${cacheBust}`
+                    : tempPFP
                 }
-              }}
-            />
-            <div>
-              <h2 className="text-2xl font-freckle text-emerald-950">
+                alt=""
+                className="w-16 h-16 rounded-full border border-border object-cover"
+              />
+            </button>
+            <div className="min-w-0">
+              <h2 className="text-xl font-semibold tracking-tight truncate">
                 @{filmData?.uploader?.username}
               </h2>
-              <h4 className="text-emerald-950 flex items-center gap-2">
-                📽 {filmData?.uploader?.films_count} 𐦂𖨆𐀪𖠋{" "}
-                {filmData?.uploader?.sub_count}
-              </h4>
+              <div className="flex items-center gap-4 text-sm text-muted">
+                <span className="flex items-center gap-1.5">
+                  <FiFilm aria-hidden="true" />
+                  {filmData?.uploader?.films_count ?? 0} films
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <FiUsers aria-hidden="true" />
+                  {filmData?.uploader?.sub_count ?? 0} subscribers
+                </span>
+              </div>
             </div>
           </div>
 
@@ -119,12 +198,14 @@ const Film: React.FC<Props> = ({ filmId, onEnded }) => {
               on70={handleIncrementView}
             />
           )}
-          <div className="flex justify-between items-start p-2">
-            <div>
-              <h1 className="text-3xl font-freckle text-emerald-950">
+
+          {/* Title and stats */}
+          <div className="flex justify-between items-start gap-4 p-2">
+            <div className="min-w-0">
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight break-words">
                 {filmData.film_title}
               </h1>
-              <span className="inline-block font-freckle text-sm text-emerald-950/70">
+              <p className="text-sm text-muted mt-1">
                 {(() => {
                   try {
                     const parsed =
@@ -141,7 +222,7 @@ const Film: React.FC<Props> = ({ filmId, onEnded }) => {
                 })()}
                 {filmData.release_date && (
                   <>
-                    <span>•</span>
+                    <span className="mx-2">•</span>
                     <span>
                       {new Date(filmData.release_date).toLocaleDateString(
                         "en-GB",
@@ -149,196 +230,177 @@ const Film: React.FC<Props> = ({ filmId, onEnded }) => {
                     </span>
                   </>
                 )}
-              </span>
+              </p>
             </div>
 
-            <div className="flex flex-col items-center gap-2 text-emerald-950">
+            <div className="flex flex-col items-end gap-1.5 text-sm text-muted flex-shrink-0">
               <Tooltip title="Views">
-                <div className="flex items-center gap-1">
-                  <FiEye size={22} /> {filmData.view_count ?? 0}
+                <div className="flex items-center gap-1.5">
+                  <FiEye size={18} /> {filmData.view_count ?? 0}
                 </div>
               </Tooltip>
               <Tooltip title="Rating">
-                <div className="flex items-center gap-1">
-                  <FiStar size={22} /> {filmData.avg_rating ?? 0}{" "}
-                  <p className="text-emerald-950/60 text-xs">
+                <div className="flex items-center gap-1.5">
+                  <FiStar size={18} /> {filmData.avg_rating ?? 0}
+                  <span className="text-xs text-muted/70">
                     ({filmData.rating_count ?? 0})
-                  </p>
+                  </span>
                 </div>
               </Tooltip>
             </div>
           </div>
 
-          <div className="h-4" />
-
-          <div className="flex gap-4 p-2 justify-start text-emerald-950">
+          {/* Actions */}
+          <div className="flex gap-1 px-1 justify-start">
             <Tooltip title="Report">
               <AuthActionGuard>
                 <button
+                  type="button"
+                  aria-label="Report film"
                   onClick={() => setIsReportOpen(true)}
-                  className="hover:scale-110 transition"
+                  className={iconButton}
                 >
-                  <FiFlag size={26} />
+                  <FiFlag size={22} />
                 </button>
               </AuthActionGuard>
             </Tooltip>
 
-            <Tooltip title="Add to plalist">
+            <Tooltip title="Add to playlist">
               <AuthActionGuard>
                 <button
+                  type="button"
+                  aria-label="Add to playlist"
                   onClick={() => setIsPlaylistOpen(true)}
-                  className="hover:scale-110 transition"
+                  className={iconButton}
                 >
-                  <FiPlusSquare size={26} />
+                  <FiPlusSquare size={22} />
                 </button>
               </AuthActionGuard>
             </Tooltip>
             <Tooltip title="Add to Watchlist">
               <AuthActionGuard>
                 <button
+                  type="button"
+                  aria-label={
+                    watchlisted ? "Remove from watchlist" : "Add to watchlist"
+                  }
+                  aria-pressed={!!watchlisted}
                   onClick={handleWatchlist}
-                  className="hover:scale-110 transition"
+                  className={`${iconButton} ${watchlisted ? "!text-brand" : ""}`}
                 >
                   {watchlisted ? (
-                    <FiCheckSquare size={26} />
+                    <FiCheckSquare size={22} />
                   ) : (
-                    <FiBookmark size={26} />
+                    <FiBookmark size={22} />
                   )}
                 </button>
               </AuthActionGuard>
             </Tooltip>
           </div>
 
+          {/* Details */}
           <div className="flex flex-col gap-2 w-full">
-            {/* Thesis */}
-            <div
-              className="border-2 border-emerald-950 bg-emerald-50 rounded-xl cursor-pointer hover:scale-101 transition"
-              onClick={() =>
-                setExpanded(expanded === "thesis" ? false : "thesis")
-              }
+            <AccordionSection
+              id="thesis"
+              title="Thesis"
+              expanded={expanded}
+              onToggle={toggleSection}
             >
-              <div className="p-2 font-freckle text-lg text-emerald-950">
-                Thesis
-              </div>
-              {expanded === "thesis" && (
-                <div className="p-2 text-emerald-950">
-                  {filmData.thesis && filmData.thesis.trim() !== "" ? (
-                    filmData.thesis
-                  ) : (
-                    <div className="text-emerald-950/70"> Not available</div>
-                  )}
-                </div>
+              {filmData.thesis && filmData.thesis.trim() !== "" ? (
+                <p className="leading-relaxed text-foreground/80">
+                  {filmData.thesis}
+                </p>
+              ) : (
+                <p className="text-muted">Not available</p>
               )}
-            </div>
+            </AccordionSection>
 
-            <div
-              className="border-2 border-emerald-950 bg-emerald-50 rounded-xl cursor-pointer hover:scale-101 "
-              onClick={() => setExpanded(expanded === "cast" ? false : "cast")}
+            <AccordionSection
+              id="cast"
+              title="Cast"
+              expanded={expanded}
+              onToggle={toggleSection}
             >
-              <div className="p-2 font-freckle text-lg text-emerald-950 transition">
-                Cast
-              </div>
-              {expanded === "cast" && (
-                <div className="p-2 text-emerald-950">
-                  {castArray.length > 0 ? (
-                    castArray.map((member: any, idx: number) => (
-                      <div
-                        key={idx}
-                        className="flex items-center gap-2 border-b border-emerald-950 py-1 last:border-none"
+              {castArray.length > 0 ? (
+                castArray.map((member: any, idx: number) => (
+                  <div
+                    key={idx}
+                    className="flex items-center gap-2 border-b border-border py-2 last:border-none"
+                  >
+                    {member.actor?.includes("@") && (
+                      <button
+                        type="button"
+                        aria-label={`Open ${member.actor}'s profile`}
+                        onClick={() =>
+                          goToUser(member.actor.replace(/^@/, ""))
+                        }
+                        className={`flex-shrink-0 rounded-full cursor-pointer ${focusRing}`}
                       >
-                        {member.actor?.includes("@") && (
-                          <img
-                            src={
-                              member?.pfp
-                                ? `https://pfps.try-yugen.com/${member.pfp}?t=${Date.now()}`
-                                : tempPFP
-                            }
-                            alt={member.actor}
-                            className="w-8 h-8 rounded-full object-cover"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              const uname = member.actor.replace(/^@/, "");
-                              navigate(
-                                username === uname
-                                  ? "/profile"
-                                  : `/@?username=${encodeURIComponent(uname)}`,
-                              );
-                            }}
-                          />
-                        )}
-                        <span>
-                          {member.actor} as {member.character}
-                        </span>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="text-emerald-950/70">Not available</div>
-                  )}
-                </div>
+                        <img
+                          src={memberPfp(member?.pfp)}
+                          alt=""
+                          className="w-8 h-8 rounded-full object-cover border border-border"
+                        />
+                      </button>
+                    )}
+                    <span>
+                      {member.actor}{" "}
+                      <span className="text-muted">as</span> {member.character}
+                    </span>
+                  </div>
+                ))
+              ) : (
+                <p className="text-muted">Not available</p>
               )}
-            </div>
+            </AccordionSection>
 
-            <div
-              className="border-2 border-emerald-950 bg-emerald-50 rounded-xl cursor-pointer hover:scale-101 transition"
-              onClick={() => setExpanded(expanded === "crew" ? false : "crew")}
+            <AccordionSection
+              id="crew"
+              title="Crew"
+              expanded={expanded}
+              onToggle={toggleSection}
             >
-              <div className="p-2 font-freckle text-lg text-emerald-950">
-                Crew
-              </div>
-              {expanded === "crew" && (
-                <div className="p-2 text-emerald-950">
-                  {crewArray.length > 0 ? (
-                    crewArray.map((member: any, idx: number) => (
-                      <div
-                        key={idx}
-                        className="flex items-center gap-2 border-b border-emerald-950 py-1 last:border-none"
+              {crewArray.length > 0 ? (
+                crewArray.map((member: any, idx: number) => (
+                  <div
+                    key={idx}
+                    className="flex items-center gap-2 border-b border-border py-2 last:border-none"
+                  >
+                    {member.name?.includes("@") && (
+                      <button
+                        type="button"
+                        aria-label={`Open ${member.name}'s profile`}
+                        onClick={() => goToUser(member.name.replace(/^@/, ""))}
+                        className={`flex-shrink-0 rounded-full cursor-pointer ${focusRing}`}
                       >
-                        {member.name?.includes("@") && (
-                          <img
-                            src={
-                              member?.pfp
-                                ? `https://pfps.try-yugen.com/${member.pfp}?t=${Date.now()}`
-                                : tempPFP
-                            }
-                            alt={member.name}
-                            className="w-8 h-8 rounded-full object-cover"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              const uname = member.name.replace(/^@/, "");
-                              navigate(
-                                username === uname
-                                  ? "/profile"
-                                  : `/@?username=${encodeURIComponent(uname)}`,
-                              );
-                            }}
-                          />
-                        )}
-                        <span>
-                          {member.role}: {member.name}
-                        </span>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="text-emerald-950/70">Not available</div>
-                  )}
-                </div>
+                        <img
+                          src={memberPfp(member?.pfp)}
+                          alt=""
+                          className="w-8 h-8 rounded-full object-cover border border-border"
+                        />
+                      </button>
+                    )}
+                    <span>
+                      <span className="text-muted">{member.role}:</span>{" "}
+                      {member.name}
+                    </span>
+                  </div>
+                ))
+              ) : (
+                <p className="text-muted">Not available</p>
               )}
-            </div>
+            </AccordionSection>
           </div>
 
+          {/* Report dialog */}
           <Transition show={isReportOpen} as={Fragment}>
             <Dialog
               onClose={() => setIsReportOpen(false)}
               className="relative z-50"
             >
-              <div className="fixed inset-0 bg-black/40 flex items-center justify-center">
-                <Dialog.Panel className=" rounded-xl p-4 max-w-md w-full">
-                  <button
-                    onClick={() => setIsReportOpen(false)}
-                    className="absolute top-2 right-2 text-emerald-950"
-                  >
-                    <FiX size={20} />
-                  </button>
+              <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+                {/* relative: ReportForm's own close button positions against this */}
+                <Dialog.Panel className="relative rounded-xl max-w-md w-full">
                   <Wrapper>
                     <ReportForm
                       film_id={filmData.film_uuid}
@@ -355,68 +417,60 @@ const Film: React.FC<Props> = ({ filmId, onEnded }) => {
             </Dialog>
           </Transition>
 
+          {/* Playlist dialog */}
           <Transition show={isPlaylistOpen}>
             <Dialog
               onClose={() => setIsPlaylistOpen(false)}
               className="relative z-50"
             >
-              <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4">
-                <Dialog.Panel
-                  className="
-          relative w-full max-w-md p-6 font-freckle
-          rounded-2xl border-4 border-emerald-950 bg-emerald-50
-          shadow-[6px_6px_0_#064e3b]
-        "
-                >
+              <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+                <Dialog.Panel className="relative w-full max-w-md p-6 rounded-xl border border-border bg-background text-foreground shadow-2xl">
                   <button
+                    type="button"
                     onClick={() => setIsPlaylistOpen(false)}
-                    className="absolute top-3 right-3 text-emerald-950 hover:scale-110 transition"
+                    aria-label="Close"
+                    className={`absolute top-3 right-3 p-1 rounded-full text-muted hover:text-foreground hover:bg-surface-2 transition-colors ${focusRing}`}
                   >
-                    <FiX size={22} />
+                    <FiX size={20} />
                   </button>
 
-                  <h2 className="text-2xl text-emerald-950 mb-4">
+                  <Dialog.Title className="text-xl font-semibold tracking-tight mb-4">
                     Add to playlist
-                  </h2>
+                  </Dialog.Title>
 
-                  <div
-                    className="
-    flex flex-col gap-3
-    max-h-64
-    overflow-y-auto
-    pr-1
-  "
-                  >
-                    {myPlaylists.map((pl, idx) => (
-                      <button
-                        key={idx}
-                        onClick={() => handleAddToPlaylist(pl.playlist_uuid)}
-                        className="
-        flex items-center gap-2 p-3 text-left
-        border-2 border-emerald-950 rounded-xl
-        hover:bg-emerald-100 transition
-        text-emerald-950
-      "
-                      >
-                        {listedPlaylists[pl.playlist_uuid] ? (
-                          <FiCheckSquare />
-                        ) : (
-                          <FiPlusSquare />
-                        )}
-                        {pl.playlist_name}
-                      </button>
-                    ))}
+                  <div className="flex flex-col gap-2 max-h-64 overflow-y-auto p-1">
+                    {myPlaylists.length === 0 && (
+                      <p className="text-sm text-muted py-2">
+                        You don't have any playlists yet.
+                      </p>
+                    )}
+                    {myPlaylists.map((pl) => {
+                      const listed = !!listedPlaylists[pl.playlist_uuid];
+                      return (
+                        <button
+                          type="button"
+                          key={pl.playlist_uuid}
+                          aria-pressed={listed}
+                          onClick={() => handleAddToPlaylist(pl.playlist_uuid)}
+                          className={`flex items-center gap-2 p-3 text-left text-sm border rounded-lg hover:bg-surface-2 transition-colors cursor-pointer ${focusRing} ${
+                            listed ? "border-brand" : "border-border"
+                          }`}
+                        >
+                          {listed ? (
+                            <FiCheckSquare className="text-brand flex-shrink-0" />
+                          ) : (
+                            <FiPlusSquare className="text-muted flex-shrink-0" />
+                          )}
+                          <span className="truncate">{pl.playlist_name}</span>
+                        </button>
+                      );
+                    })}
                   </div>
 
                   <button
+                    type="button"
                     onClick={() => setIsPlaylistOpen(false)}
-                    className="
-            mt-6 px-4 py-2
-            border-2 border-emerald-950
-            bg-emerald-950 text-emerald-50
-            rounded-xl
-            hover:scale-105 transition
-          "
+                    className={`mt-5 w-full px-4 py-2 rounded-lg bg-brand text-brand-foreground text-sm font-medium hover:opacity-90 transition ${focusRing}`}
                   >
                     Done
                   </button>

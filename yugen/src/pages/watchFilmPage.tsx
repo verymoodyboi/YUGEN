@@ -9,6 +9,14 @@ import SimilarFilmCard from "../features/recommendations/components/recommendedF
 import Loading from "../components/loading_kickflip";
 import AuthActionGuard from "../components/clickWrapper";
 
+// Underline tabs (tokens come from App.css)
+const tabClass = (active: boolean) =>
+  `-mb-px border-b-2 px-1 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+    active
+      ? "border-brand text-foreground"
+      : "border-transparent text-muted hover:text-foreground"
+  }`;
+
 const Watch: React.FC = () => {
   const [searchParams] = useSearchParams();
   const uuid = searchParams.get("uuid");
@@ -28,25 +36,24 @@ const Watch: React.FC = () => {
           <>
             <Film filmId={uuid} />
 
-            <div className="flex gap-3 mt-6">
+            <div
+              role="tablist"
+              className="flex gap-6 mt-6 border-b border-border"
+            >
               <button
                 onClick={() => setActiveTab("thoughts")}
-                className={`px-4 py-2 rounded-full border-2 font-bold shadow transition transform hover:-translate-y-[1px] ${
-                  activeTab === "thoughts"
-                    ? "bg-emerald-950 text-emerald-50 border-emerald-50"
-                    : "bg-emerald-50 text-emerald-950 border-emerald-950 hover:bg-emerald-100"
-                }`}
+                role="tab"
+                aria-selected={activeTab === "thoughts"}
+                className={tabClass(activeTab === "thoughts")}
               >
                 Thoughts
               </button>
 
               <button
                 onClick={() => setActiveTab("recommended")}
-                className={`px-4 py-2 rounded-full border-2 font-bold shadow transition transform hover:-translate-y-[1px] ${
-                  activeTab === "recommended"
-                    ? "bg-emerald-950 text-emerald-50 border-emerald-50"
-                    : "bg-emerald-50 text-emerald-950 border-emerald-950 hover:bg-emerald-100"
-                }`}
+                role="tab"
+                aria-selected={activeTab === "recommended"}
+                className={tabClass(activeTab === "recommended")}
               >
                 Recommended
               </button>
@@ -68,7 +75,7 @@ const Watch: React.FC = () => {
                       <SimilarFilmCard key={film.film_uuid} film={film} />
                     ))
                   ) : (
-                    <p className="text-emerald-900 font-freckle text-lg">
+                    <p className="text-muted text-sm">
                       No similar films found yet.
                     </p>
                   )}
@@ -77,9 +84,7 @@ const Watch: React.FC = () => {
             </div>
           </>
         ) : (
-          <p className="text-emerald-950 font-freckle text-xl">
-            No film selected
-          </p>
+          <p className="text-lg text-muted">No film selected</p>
         )}
       </div>
     </>

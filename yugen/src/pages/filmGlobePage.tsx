@@ -3,13 +3,9 @@ import React from "react";
 export default function FilmGlobePage(): React.JSX.Element {
   return (
     <>
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4">
-        <h1 className="text-4xl font-bold border-b-4 border-emerald-950  pb-2">
-          Yūgen Map
-        </h1>
-        <p className="text-sm text-emerald-900/70  mt-2 sm:mt-0">
-          Travel the world with stories.
-        </p>
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 mb-4">
+        <h1 className="text-2xl font-semibold tracking-tight">Yūgen Map</h1>
+        <p className="text-sm text-muted">Travel the world with stories.</p>
       </div>
       <div
         className="flex flex-col items-center w-full"
@@ -19,7 +15,7 @@ export default function FilmGlobePage(): React.JSX.Element {
           className="flex-1 w-full max-w-6xl flex items-center justify-center cursor-crosshair relative"
           style={{
             minHeight: 0,
-            borderRadius: "2rem",
+            borderRadius: "0.75rem",
             overflow: "hidden",
             position: "relative",
             background: "transparent",
@@ -28,22 +24,23 @@ export default function FilmGlobePage(): React.JSX.Element {
           <FilmGlobe />
 
           <div
-            className="pointer-events-none absolute inset-0 rounded-3xl"
+            className="pointer-events-none absolute inset-0 rounded-xl"
             style={{
               background: `radial-gradient(
         circle at center,
-        rgba(16,64,32,0.0) 40%,    /* soft near center */
-        rgba(16,64,32,0.2) 70%,   /* medium strength mid edges */
-        rgba(16,64,32,0.45) 100%  /* strong outer edges */
+        transparent 40%,
+        color-mix(in srgb, var(--background) 20%, transparent) 70%,
+        color-mix(in srgb, var(--background) 45%, transparent) 100%
       )`,
               zIndex: 1,
             }}
           />
 
           <div
-            className="pointer-events-none absolute inset-0 rounded-3xl"
+            className="pointer-events-none absolute inset-0 rounded-xl"
             style={{
-              boxShadow: "0 0 400px 300px rgba(16,64,32,0.08) inset",
+              boxShadow:
+                "0 0 400px 300px color-mix(in srgb, var(--background) 8%, transparent) inset",
               zIndex: 0,
             }}
           />

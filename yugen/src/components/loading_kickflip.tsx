@@ -9,7 +9,7 @@ const Loading: React.FC = () => {
         className="w-48 h-48 object-contain"
       />
 
-      <p className="mt-4 text-emerald-950 text-lg animate-pulse">
+      <p className="mt-4 text-muted text-base animate-pulse">
         getting there...
       </p>
     </div>

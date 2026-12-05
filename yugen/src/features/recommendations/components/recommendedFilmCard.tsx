@@ -6,11 +6,15 @@ import { useFilm } from "../../stream/hooks/useFilmCard";
 import { startScroll, resetScroll } from "../../stream/util/textScroll";
 import tempPoster from "../../../YugenAssits/Cover_Placeholder.png";
 import tempPFP from "../../../YugenAssits/Avatar_Placeholder.png";
+
 interface SimilarFilmCardProps {
   film: any;
   selected?: boolean;
   onClick?: () => void;
 }
+
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 const SimilarFilmCard: React.FC<SimilarFilmCardProps> = ({
   film,
@@ -48,9 +52,16 @@ const SimilarFilmCard: React.FC<SimilarFilmCardProps> = ({
   }, [isMobile]);
 
   const { uploader } = useFilm(film.film_uuid, film.uploader_id);
-  const PFPurl = uploader?.pfp
-    ? `https://pfps.try-yugen.com/${uploader.pfp}?t=${Date.now()}`
-    : tempPFP;
+
+  // Cache-bust only when the avatar changes, not on every render
+  const PFPurl = React.useMemo(
+    () =>
+      uploader?.pfp
+        ? `https://pfps.try-yugen.com/${uploader.pfp}?t=${Date.now()}`
+        : tempPFP,
+    [uploader?.pfp],
+  );
+
   const handleClick = () => {
     if (onClick) onClick();
     else navigate(`/watch?uuid=${film.film_uuid}`);
@@ -72,7 +83,18 @@ const SimilarFilmCard: React.FC<SimilarFilmCardProps> = ({
 
   return (
     <div
+      role="button"
+      tabIndex={0}
+      aria-current={selected ? "true" : undefined}
       onClick={handleClick}
+      onKeyDown={(e) => {
+        // Ignore keys coming from the nested uploader button
+        if (e.target !== e.currentTarget) return;
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handleClick();
+        }
+      }}
       onMouseEnter={() => {
         if (!isMobile) {
           startScroll(
@@ -88,10 +110,11 @@ const SimilarFilmCard: React.FC<SimilarFilmCardProps> = ({
           resetScroll(titleTextRef.current, genreTextRef.current);
         }
       }}
-      className={`p-4 mt-2 border-2 border-emerald-950 rounded-lg bg-emerald-50
-        cursor-pointer transition-transform duration-200 ease-in-out
-        hover:-translate-y-1 hover:shadow-[4px_4px_0_0_#064e3b]
-        ${selected ? "bg-emerald-100" : ""}`}
+      className={`p-3 sm:p-4 border rounded-lg text-foreground cursor-pointer transition-colors duration-200 ${focusRing} ${
+        selected
+          ? "border-brand bg-surface-2"
+          : "border-border bg-surface hover:border-foreground/30"
+      }`}
     >
       <div className="flex items-start gap-4">
         <img
@@ -103,18 +126,17 @@ const SimilarFilmCard: React.FC<SimilarFilmCardProps> = ({
               img.src = tempPoster;
             }
           }}
-          className="w-20 h-28 object-cover rounded-md border border-emerald-950 flex-shrink-0"
+          className="w-20 h-28 object-cover rounded-md border border-border flex-shrink-0"
         />
 
-        <div className="flex-1 flex flex-col">
+        <div className="flex-1 min-w-0 flex flex-col">
           <div
             ref={titleContainerRef}
-            className="overflow-hidden whitespace-nowrap
-                       max-w-[140px] sm:max-w-[200px]"
+            className="overflow-hidden whitespace-nowrap max-w-[140px] sm:max-w-[200px]"
           >
             <span
               ref={titleTextRef}
-              className="inline-block font-freckle text-sm"
+              className="inline-block font-medium text-sm"
             >
               {film.film_title}
             </span>
@@ -122,18 +144,17 @@ const SimilarFilmCard: React.FC<SimilarFilmCardProps> = ({
 
           <div
             ref={genreContainerRef}
-            className="overflow-hidden whitespace-nowrap
-                       max-w-[140px] sm:max-w-[200px]"
+            className="overflow-hidden whitespace-nowrap max-w-[140px] sm:max-w-[200px]"
           >
             <span
               ref={genreTextRef}
-              className="inline-block text-sm text-emerald-950/70"
+              className="inline-block text-sm text-muted"
             >
               {genresText}
             </span>
           </div>
 
-          <div className="flex items-center gap-4 mt-1 text-xs text-emerald-950/80">
+          <div className="flex items-center gap-4 mt-1 text-xs text-muted">
             <div className="flex items-center gap-1">
               <FiEye size={14} />
               <span>{film.view_count ?? 0}</span>
@@ -146,8 +167,9 @@ const SimilarFilmCard: React.FC<SimilarFilmCardProps> = ({
           </div>
 
           {uploader?.username ? (
-            <div
-              className="flex items-center gap-1 mt-2 w-32 cursor-pointer"
+            <button
+              type="button"
+              className={`flex items-center gap-1.5 mt-2 w-32 text-left text-muted hover:text-foreground transition-colors rounded-full ${focusRing}`}
               onClick={(e) => {
                 e.stopPropagation();
                 navigate(
@@ -163,14 +185,14 @@ const SimilarFilmCard: React.FC<SimilarFilmCardProps> = ({
                     img.src = tempPFP;
                   }
                 }}
-                alt="Uploader avatar"
-                className="w-5 h-5 rounded-full object-cover"
+                alt=""
+                className="w-5 h-5 rounded-full object-cover flex-shrink-0"
               />
 
               <span className="text-[11px] truncate">{uploader.username}</span>
-            </div>
+            </button>
           ) : (
-            <div className="text-xs text-emerald-950/50 mt-2">
+            <div className="text-xs text-muted/70 mt-2">
               Loading uploader...
             </div>
           )}

@@ -25,6 +25,23 @@ registerPlugin(FilePondPluginFileValidateType, FilePondPluginImagePreview);
 
 const crewRoles = ["Director", "DP", "Editor", "Producer", "Writer"];
 
+// Shared look for controls (tokens come from App.css)
+const FOCUS =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand";
+const inputClass =
+  "w-full rounded-md border border-border bg-background text-foreground placeholder:text-muted px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent";
+const labelClass = "block mb-2 text-sm font-medium";
+const primaryBtn = `px-4 py-2 rounded-md bg-brand text-brand-foreground text-sm font-medium hover:bg-brand/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${FOCUS}`;
+const secondaryBtn = `px-4 py-2 rounded-md border border-border bg-background text-foreground text-sm font-medium hover:bg-surface-2 transition-colors ${FOCUS}`;
+const dangerBtn = `px-4 py-2 rounded-md bg-red-600 text-white text-sm font-medium hover:bg-red-700 transition-colors ${FOCUS}`;
+const removeBtn = `px-3 py-1 rounded-md border border-red-300 text-red-600 text-sm hover:bg-red-50 dark:border-red-500/40 dark:text-red-400 dark:hover:bg-red-500/10 transition-colors ${FOCUS}`;
+const dropdownClass =
+  "absolute left-0 right-0 mt-1 bg-background border border-border rounded-md shadow-lg max-h-56 overflow-y-auto z-40";
+const dropdownItemClass =
+  "px-3 py-2 text-sm cursor-pointer hover:bg-surface-2 flex items-center gap-2";
+const memberRowClass =
+  "flex items-center justify-between bg-surface p-3 rounded-md border border-border text-sm";
+
 interface EditFilmProps {
   filmInfo: any;
   onDone?: () => void;
@@ -271,23 +288,13 @@ const EditFilm: React.FC<EditFilmProps> = ({ filmInfo, onDone }) => {
   };
 
   return (
-    <div
-      className="w-screen h-screen overflow-auto bg-emerald-50 text-emerald-950 p-6"
-      style={{
-        backgroundImage: 'url("/Background.png")',
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundRepeat: "no-repeat",
-      }}
-    >
+    <div className="w-screen h-screen overflow-auto bg-background text-foreground p-6">
       <div className="max-w-[1200px] mx-auto rounded-2xl p-4">
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="flex flex-col lg:flex-row gap-6">
             <div className="flex-1 min-w-0">
               <div>
-                <label className="block mb-2 font-freckle font-semibold">
-                  Genres
-                </label>
+                <label className={labelClass}>Genres</label>
                 <div className="flex flex-wrap gap-2">
                   {genreOptions.map((g) => {
                     const selected = genres.includes(g);
@@ -295,6 +302,7 @@ const EditFilm: React.FC<EditFilmProps> = ({ filmInfo, onDone }) => {
                       <button
                         key={g}
                         type="button"
+                        aria-pressed={selected}
                         onClick={() =>
                           setGenres((prev) =>
                             prev.includes(g)
@@ -302,10 +310,10 @@ const EditFilm: React.FC<EditFilmProps> = ({ filmInfo, onDone }) => {
                               : [...prev, g],
                           )
                         }
-                        className={`px-3 py-1 rounded-md border-2 font-freckle text-sm transition ${
+                        className={`px-3 py-1 rounded-md border text-sm transition-colors ${FOCUS} ${
                           selected
-                            ? "bg-emerald-950 text-emerald-50 border-emerald-950"
-                            : "bg-emerald-50 text-emerald-950 border-emerald-950 hover:bg-emerald-100"
+                            ? "bg-brand-soft text-brand border-brand"
+                            : "bg-background text-foreground border-border hover:bg-surface-2"
                         }`}
                       >
                         {g}
@@ -316,13 +324,11 @@ const EditFilm: React.FC<EditFilmProps> = ({ filmInfo, onDone }) => {
               </div>
 
               <div className="mt-4">
-                <label className="block mb-2 font-freckle font-semibold">
-                  Country
-                </label>
+                <label className={labelClass}>Country</label>
                 <select
                   value={country}
                   onChange={(e) => setCountry(e.target.value)}
-                  className="w-full rounded-md border-2 border-emerald-950 bg-emerald-50 px-3 py-2 text-emerald-950 focus:outline-none"
+                  className={inputClass}
                 >
                   <option value="">Select country</option>
                   {countries.map((c) => (
@@ -339,10 +345,10 @@ const EditFilm: React.FC<EditFilmProps> = ({ filmInfo, onDone }) => {
                   onClick={() => setIsModalOpen(false)}
                 >
                   <div
-                    className="bg-emerald-50 text-emerald-950 rounded-xl w-full max-w-2xl p-4"
+                    className="bg-background text-foreground border border-border shadow-xl rounded-xl w-full max-w-2xl p-4"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <h3 className="text-lg font-freckle font-semibold mb-3">
+                    <h3 className="text-lg font-semibold tracking-tight mb-3">
                       Adjust your poster
                     </h3>
                     {originalPreviewUrl && (
@@ -369,14 +375,14 @@ const EditFilm: React.FC<EditFilmProps> = ({ filmInfo, onDone }) => {
                           <button
                             type="button"
                             onClick={handleOk}
-                            className="px-4 py-2 rounded-md bg-emerald-950 text-emerald-50 border-2 border-emerald-950"
+                            className={primaryBtn}
                           >
                             Save
                           </button>
                           <button
                             type="button"
                             onClick={handleCancel}
-                            className="px-4 py-2 rounded-md border-2 border-emerald-950 bg-emerald-50"
+                            className={secondaryBtn}
                           >
                             Close
                           </button>
@@ -389,12 +395,12 @@ const EditFilm: React.FC<EditFilmProps> = ({ filmInfo, onDone }) => {
                 </div>
               )}
 
-              <div className="pt-2 border-t border-emerald-950/20">
+              <div className="pt-2 border-t border-border">
                 <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center mb-3">
                   <select
                     value={crewRole}
                     onChange={(e) => setCrewRole(e.target.value)}
-                    className="rounded-lg border-2 border-emerald-950 px-3 py-2 bg-emerald-50 w-full sm:w-auto"
+                    className={`${inputClass} sm:w-auto`}
                   >
                     <option value="">Select role</option>
                     {crewRoles
@@ -414,13 +420,13 @@ const EditFilm: React.FC<EditFilmProps> = ({ filmInfo, onDone }) => {
                         setCrewSearchInput(e.target.value);
                       }}
                       placeholder="Start typing a username..."
-                      className="w-full rounded-lg border-2 border-emerald-950 px-3 py-2 bg-emerald-50"
+                      className={inputClass}
                     />
                     {crewSearchInput.trim() !== "" && (
-                      <div className="absolute left-0 right-0 mt-1 bg-emerald-50 border-2 border-emerald-950 rounded-lg max-h-56 overflow-y-auto z-40">
+                      <div className={dropdownClass}>
                         {crewLoading ? (
                           <div className="p-2 text-center">
-                            <div className="w-4 h-4 border-2 border-emerald-700 border-t-transparent rounded-full animate-spin mx-auto" />
+                            <div className="w-4 h-4 border-2 border-brand border-t-transparent rounded-full animate-spin mx-auto" />
                           </div>
                         ) : (
                           crewSearchResults.map((opt: any) => (
@@ -431,7 +437,7 @@ const EditFilm: React.FC<EditFilmProps> = ({ filmInfo, onDone }) => {
                                 setCrewPFP(opt.pfp || tempPFP);
                                 setCrewSearchInput("");
                               }}
-                              className="px-3 py-2 cursor-pointer hover:bg-emerald-100 flex items-center gap-2"
+                              className={dropdownItemClass}
                             >
                               <img
                                 src={
@@ -440,7 +446,7 @@ const EditFilm: React.FC<EditFilmProps> = ({ filmInfo, onDone }) => {
                                     : tempPFP
                                 }
                                 alt={opt.username}
-                                className="w-8 h-8 rounded-full object-cover border"
+                                className="w-8 h-8 rounded-full object-cover border border-border"
                               />
                               <span>@{opt.username}</span>
                             </div>
@@ -469,7 +475,7 @@ const EditFilm: React.FC<EditFilmProps> = ({ filmInfo, onDone }) => {
                       setCrewPFP("");
                     }}
                     type="button"
-                    className="px-4 py-2 rounded-md bg-emerald-950 text-emerald-50 w-full sm:w-auto"
+                    className={`${primaryBtn} w-full sm:w-auto`}
                   >
                     Add
                   </button>
@@ -477,12 +483,9 @@ const EditFilm: React.FC<EditFilmProps> = ({ filmInfo, onDone }) => {
 
                 <div className="space-y-2">
                   {crewList.map((member, idx) => (
-                    <div
-                      key={idx}
-                      className="flex items-center justify-between bg-emerald-100 p-3 rounded-lg border-2 border-emerald-950"
-                    >
+                    <div key={idx} className={memberRowClass}>
                       <div className="flex items-center gap-3">
-                        <strong>{member.role}:</strong>
+                        <strong className="font-medium">{member.role}:</strong>
                         <div className="flex items-center gap-2">
                           {member.name.includes("@") && (
                             <img
@@ -500,12 +503,13 @@ const EditFilm: React.FC<EditFilmProps> = ({ filmInfo, onDone }) => {
                         </div>
                       </div>
                       <button
+                        type="button"
                         onClick={() =>
                           setCrewList((prev) =>
                             prev.filter((_, i) => i !== idx),
                           )
                         }
-                        className="px-3 py-1 rounded-md border-2 border-red-500 text-red-600"
+                        className={removeBtn}
                       >
                         Remove
                       </button>
@@ -514,15 +518,17 @@ const EditFilm: React.FC<EditFilmProps> = ({ filmInfo, onDone }) => {
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-emerald-950/20">
-                <h4 className="font-semibold mb-2">Cast info (optional)</h4>
+              <div className="pt-4 border-t border-border">
+                <h4 className="text-sm font-medium mb-2">
+                  Cast info (optional)
+                </h4>
 
                 <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center mb-3">
                   <input
                     value={character}
                     onChange={(e) => setCharacter(e.target.value)}
                     placeholder="Character"
-                    className="rounded-lg border-2 border-emerald-950 px-3 py-2 bg-emerald-50 w-full sm:w-auto"
+                    className={`${inputClass} sm:w-auto`}
                   />
 
                   <div className="relative flex-1 w-full">
@@ -533,13 +539,13 @@ const EditFilm: React.FC<EditFilmProps> = ({ filmInfo, onDone }) => {
                         setActorSearchInput(e.target.value);
                       }}
                       placeholder="Start typing a username..."
-                      className="w-full rounded-lg border-2 border-emerald-950 px-3 py-2 bg-emerald-50"
+                      className={inputClass}
                     />
                     {actorSearchInput.trim() !== "" && (
-                      <div className="absolute left-0 right-0 mt-1 bg-emerald-50 border-2 border-emerald-950 rounded-lg max-h-56 overflow-y-auto z-40">
+                      <div className={dropdownClass}>
                         {actorLoading ? (
                           <div className="p-2 text-center">
-                            <div className="w-4 h-4 border-2 border-emerald-700 border-t-transparent rounded-full animate-spin mx-auto" />
+                            <div className="w-4 h-4 border-2 border-brand border-t-transparent rounded-full animate-spin mx-auto" />
                           </div>
                         ) : (
                           actorSearchResults.map((opt: any) => (
@@ -550,7 +556,7 @@ const EditFilm: React.FC<EditFilmProps> = ({ filmInfo, onDone }) => {
                                 setActorPFP(opt.pfp || tempPFP);
                                 setActorSearchInput("");
                               }}
-                              className="px-3 py-2 cursor-pointer hover:bg-emerald-100 flex items-center gap-2"
+                              className={dropdownItemClass}
                             >
                               <img
                                 src={
@@ -561,7 +567,7 @@ const EditFilm: React.FC<EditFilmProps> = ({ filmInfo, onDone }) => {
                                     : tempPFP
                                 }
                                 alt={opt.username}
-                                className="w-8 h-8 rounded-full object-cover border"
+                                className="w-8 h-8 rounded-full object-cover border border-border"
                               />
                               <span>@{opt.username}</span>
                             </div>
@@ -587,7 +593,7 @@ const EditFilm: React.FC<EditFilmProps> = ({ filmInfo, onDone }) => {
                       setActor("");
                       setActorPFP("");
                     }}
-                    className="px-4 py-2 rounded-md bg-emerald-950 text-emerald-50 w-full sm:w-auto"
+                    className={`${primaryBtn} w-full sm:w-auto`}
                     type="button"
                   >
                     Add
@@ -596,12 +602,11 @@ const EditFilm: React.FC<EditFilmProps> = ({ filmInfo, onDone }) => {
 
                 <div className="space-y-2">
                   {cast.map((member, idx) => (
-                    <div
-                      key={idx}
-                      className="flex items-center justify-between bg-emerald-100 p-3 rounded-lg border-2 border-emerald-950"
-                    >
+                    <div key={idx} className={memberRowClass}>
                       <div className="flex items-center gap-3">
-                        <strong>{member.character}:</strong>
+                        <strong className="font-medium">
+                          {member.character}:
+                        </strong>
                         <div className="flex items-center gap-2">
                           {member.actor.includes("@") && (
                             <img
@@ -620,10 +625,11 @@ const EditFilm: React.FC<EditFilmProps> = ({ filmInfo, onDone }) => {
                         </div>
                       </div>
                       <button
+                        type="button"
                         onClick={() =>
                           setCast((prev) => prev.filter((_, i) => i !== idx))
                         }
-                        className="px-3 py-1 rounded-md border-2 border-red-500 text-red-600"
+                        className={removeBtn}
                       >
                         Remove
                       </button>
@@ -634,7 +640,7 @@ const EditFilm: React.FC<EditFilmProps> = ({ filmInfo, onDone }) => {
             </div>
 
             <div className="w-full lg:w-[400px] flex-shrink-0">
-              <div className="w-full bg-emerald-50 border-2 border-emerald-950 rounded-md overflow-hidden">
+              <div className="w-full bg-black border border-border rounded-md overflow-hidden">
                 <ReactPlayer
                   url={`https://cdn.try-yugen.com/${filmInfo.film_path}`}
                   controls
@@ -644,36 +650,28 @@ const EditFilm: React.FC<EditFilmProps> = ({ filmInfo, onDone }) => {
               </div>
 
               <div className="mt-4">
-                <label className="block mb-2 font-freckle font-semibold">
-                  Film Title
-                </label>
+                <label className={labelClass}>Film Title</label>
                 <input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full rounded-md border-2 border-emerald-950 bg-emerald-50 px-3 py-2"
+                  className={inputClass}
                 />
               </div>
 
               <div className="mt-4">
-                <label className="block mb-2 font-freckle font-semibold">
-                  Film Thesis
-                </label>
+                <label className={labelClass}>Film Thesis</label>
                 <textarea
                   value={thesis}
                   onChange={(e) => setThesis(e.target.value)}
                   rows={6}
-                  className="w-full rounded-md border-2 border-emerald-950 bg-emerald-50 px-3 py-2 resize-y"
+                  className={`${inputClass} resize-y`}
                 />
               </div>
             </div>
           </div>
 
           <div className="flex flex-wrap gap-3">
-            <button
-              type="submit"
-              disabled={isSaving}
-              className="px-5 py-2 rounded-full border-2 bg-emerald-950 text-emerald-50 hover:scale-105 transition"
-            >
+            <button type="submit" disabled={isSaving} className={primaryBtn}>
               {isSaving ? "Saving..." : "Save"}
             </button>
 
@@ -682,7 +680,7 @@ const EditFilm: React.FC<EditFilmProps> = ({ filmInfo, onDone }) => {
               onClick={() => {
                 if (onDone) onDone();
               }}
-              className="px-5 py-2 rounded-full border-2 bg-emerald-50 text-emerald-950 hover:scale-105 transition"
+              className={secondaryBtn}
             >
               Cancel
             </button>
@@ -690,9 +688,9 @@ const EditFilm: React.FC<EditFilmProps> = ({ filmInfo, onDone }) => {
             <button
               type="button"
               onClick={() => setOpenDelete(true)}
-              className="px-5 py-2 rounded-full border-2 bg-red-600 text-white hover:scale-105 transition flex items-center gap-2"
+              className={`${dangerBtn} flex items-center gap-2`}
             >
-              <DeleteIcon />
+              <DeleteIcon fontSize="small" />
               Delete film
             </button>
           </div>
@@ -705,13 +703,15 @@ const EditFilm: React.FC<EditFilmProps> = ({ filmInfo, onDone }) => {
           onClick={() => setOpenDelete(false)}
         >
           <div
-            className="bg-emerald-50 text-emerald-950 rounded-2xl w-full max-w-lg p-6 border-2 border-emerald-950"
+            role="dialog"
+            aria-modal="true"
+            className="bg-background text-foreground rounded-xl w-full max-w-lg p-6 border border-border shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex flex-col items-center gap-4">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
-                className="w-20 h-20 text-red-600"
+                className="w-12 h-12 text-red-600 dark:text-red-400"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -724,8 +724,8 @@ const EditFilm: React.FC<EditFilmProps> = ({ filmInfo, onDone }) => {
                 />
               </svg>
 
-              <h3 className="text-2xl font-freckle font-semibold">Warning!</h3>
-              <p className="text-center">
+              <h3 className="text-lg font-semibold tracking-tight">Warning!</h3>
+              <p className="text-center text-sm text-muted">
                 By confirming the film will be permanently deleted. This action
                 is irreversible.
               </p>
@@ -733,7 +733,7 @@ const EditFilm: React.FC<EditFilmProps> = ({ filmInfo, onDone }) => {
               <div className="flex gap-3 w-full">
                 <button
                   onClick={() => setOpenDelete(false)}
-                  className="flex-1 px-4 py-2 rounded-md border-2 bg-emerald-50 text-emerald-950"
+                  className={`${secondaryBtn} flex-1`}
                 >
                   Cancel
                 </button>
@@ -741,7 +741,7 @@ const EditFilm: React.FC<EditFilmProps> = ({ filmInfo, onDone }) => {
                   onClick={() => {
                     handleDelete();
                   }}
-                  className="flex-1 px-4 py-2 rounded-md border-2 bg-red-600 text-white"
+                  className={`${dangerBtn} flex-1`}
                 >
                   Delete film
                 </button>

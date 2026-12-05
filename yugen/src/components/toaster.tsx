@@ -39,7 +39,7 @@ export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
     <ToastContext.Provider value={toastAPI}>
       {children}
 
-      <div className="fixed top-4 left-1/2 transform -translate-x-1/2 space-y-3 z-[9999]">
+      <div className="fixed top-4 left-1/2 transform -translate-x-1/2 space-y-3 z-[10001]">
         {toasts.map((t) => (
           <ToastItem
             key={t.id}
@@ -66,26 +66,18 @@ const ToastItem = ({
 }) => {
   const icon =
     type === "success" ? (
-      <FiCheckCircle className="inline-block mr-2 text-emerald-50" />
+      <FiCheckCircle className="inline-block mr-2 text-brand" />
     ) : type === "error" ? (
-      <FiXCircle className="inline-block mr-2 text-red-500" />
+      <FiXCircle className="inline-block mr-2 text-red-600 dark:text-red-400" />
     ) : (
-      <FiAlertTriangle className="inline-block mr-2 text-yellow-500" />
+      <FiAlertTriangle className="inline-block mr-2 text-amber-600 dark:text-amber-400" />
     );
-
-  const tint =
-    type === "success"
-      ? "shadow-[0_0_0_2px_rgba(16,185,129,0.6)]"
-      : type === "error"
-        ? "shadow-[0_0_0_2px_rgba(220,38,38,0.6)]"
-        : "shadow-[0_0_0_2px_rgba(234,179,8,0.6)]";
 
   return (
     <div
       className={`
-    flex items-center px-4 py-2 rounded-xl border-2 border-emerald-50
-    bg-emerald-950 text-emerald-50 font-bold shadow-md ${tint}
-    subtext
+    flex items-center px-4 py-2 rounded-lg border border-border
+    bg-surface text-foreground text-sm font-medium shadow-lg
 
     ${
       exiting

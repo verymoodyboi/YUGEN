@@ -30,7 +30,7 @@ const PlaylistsPage: React.FC = () => {
     if (!normalizedSearch) return myPlaylists;
 
     return myPlaylists.filter((p) =>
-      p.playlist_name?.toLowerCase().includes(normalizedSearch)
+      p.playlist_name?.toLowerCase().includes(normalizedSearch),
     );
   }, [myPlaylists, normalizedSearch]);
 
@@ -38,7 +38,7 @@ const PlaylistsPage: React.FC = () => {
     if (!normalizedSearch) return savedPlaylists;
 
     return savedPlaylists.filter((p) =>
-      p.playlist_name?.toLowerCase().includes(normalizedSearch)
+      p.playlist_name?.toLowerCase().includes(normalizedSearch),
     );
   }, [savedPlaylists, normalizedSearch]);
 
@@ -46,20 +46,17 @@ const PlaylistsPage: React.FC = () => {
     <>
       <div className="flex flex-col space-y-8">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between">
-          <h1 className="text-4xl font-bold border-b-4 border-emerald-950 pb-2">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1">
+          <h1 className="text-2xl font-semibold tracking-tight">
             My Playlists
           </h1>
-          <p className="text-sm text-emerald-900/70 mt-2 sm:mt-0">
-            Organize your film library
-          </p>
+          <p className="text-sm text-muted">Organize your film library</p>
         </div>
 
         {/* Actions */}
         <div className="flex flex-col sm:flex-row gap-4">
           <button
-            className="flex items-center gap-2 bg-emerald-900/20 text-emerald-950 
-                       px-4 py-2 rounded-lg hover:bg-emerald-900/30 transition"
+            className="flex items-center gap-2 bg-brand text-brand-foreground px-4 py-2 rounded-md text-sm font-medium hover:bg-brand/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             onClick={() => setIsOpenAdd(true)}
           >
             + Create a playlist
@@ -71,8 +68,8 @@ const PlaylistsPage: React.FC = () => {
             placeholder="Search playlists..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="px-4 py-2 rounded-lg border border-emerald-900/30
-                       focus:outline-none focus:ring-2 focus:ring-emerald-800"
+            aria-label="Search playlists"
+            className="px-3 py-2 rounded-md border border-border bg-background text-foreground placeholder:text-muted text-base focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
           />
         </div>
 
@@ -80,14 +77,12 @@ const PlaylistsPage: React.FC = () => {
         {/* My Playlists */}
         {/* ===================== */}
         <section className="space-y-3">
-          <h2 className="text-xl font-semibold text-emerald-950">
-            My Playlists
-          </h2>
+          <h2 className="text-lg font-semibold tracking-tight">My Playlists</h2>
 
           {loading ? (
             <Loading />
           ) : filteredMyPlaylists.length === 0 ? (
-            <p className="text-emerald-900">No playlists found.</p>
+            <p className="text-sm text-muted">No playlists found.</p>
           ) : (
             <div className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory">
               {filteredMyPlaylists.map((playlist) => (
@@ -110,14 +105,14 @@ const PlaylistsPage: React.FC = () => {
         {/* Saved Playlists */}
         {/* ===================== */}
         <section className="space-y-3">
-          <h2 className="text-xl font-semibold text-emerald-950">
+          <h2 className="text-lg font-semibold tracking-tight">
             Saved Playlists
           </h2>
 
           {savedLoading ? (
             <Loading />
           ) : filteredSavedPlaylists.length === 0 ? (
-            <p className="text-emerald-900/70">
+            <p className="text-sm text-muted">
               {searchTerm
                 ? "No saved playlists match your search."
                 : "You haven’t saved any playlists yet."}

@@ -10,6 +10,9 @@ interface NewPlaylistProps {
   onCreated?: () => void;
 }
 
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
 const NewPlaylist: React.FC<NewPlaylistProps> = ({
   isOpen,
   onClose,
@@ -31,19 +34,29 @@ const NewPlaylist: React.FC<NewPlaylistProps> = ({
   }, [isOpen]);
 
   React.useEffect(() => {
+    if (!isOpen) return;
+
+    const requestClose = () => {
+      setVisible(false);
+      setTimeout(() => onClose(), 200);
+    };
+
     const handleClickOutside = (e: MouseEvent) => {
       if (modalRef.current && !modalRef.current.contains(e.target as Node)) {
-        setVisible(false);
-        setTimeout(() => onClose(), 200);
+        requestClose();
       }
     };
 
-    if (isOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") requestClose();
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
 
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
     };
   }, [onClose, isOpen]);
 
@@ -75,60 +88,74 @@ const NewPlaylist: React.FC<NewPlaylistProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center z-50 bg-black/40">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="new-playlist-title"
+      className="fixed inset-0 flex items-center justify-center z-50 p-4 bg-black/50 backdrop-blur-sm"
+    >
       <div
         ref={modalRef}
         onClick={(e) => e.stopPropagation()}
-        className={`
-          flex flex-col gap-4 p-6 rounded-2xl border-4 border-emerald-950 bg-emerald-50 
-          shadow-[6px_6px_0_#064e3b] transform transition-all duration-300 ease-out
-          ${visible ? "opacity-100 scale-100" : "opacity-0 scale-95"}
-        `}
+        className={`relative flex flex-col gap-5 w-full max-w-sm p-6 rounded-xl border border-border bg-background text-foreground shadow-2xl transition duration-200 ease-out motion-reduce:transition-none ${
+          visible ? "opacity-100 scale-100" : "opacity-0 scale-95"
+        }`}
       >
         <button
+          type="button"
           onClick={() => {
             setVisible(false);
             setTimeout(() => onClose(), 200);
           }}
-          className="absolute top-3 right-3 w-8 h-8 flex items-center justify-center text-emerald-950 font-bold text-[23px] rounded-full bg-emerald-50 border-2 border-emerald-950 hover:bg-emerald-100 transition"
+          aria-label="Close"
+          className={`absolute top-3 right-3 w-8 h-8 flex items-center justify-center text-muted hover:text-foreground text-2xl leading-none rounded-full hover:bg-surface-2 transition-colors ${focusRing}`}
         >
           ×
         </button>
-        <PlaylistPlayIcon
-          className="text-emerald-950 mx-auto"
-          style={{ fontSize: 80 }}
-        />
-        <h3 className="font-freckle text-xl text-emerald-950 mb-4">
-          Create Playlist
-        </h3>
+
+        <div className="flex flex-col items-center gap-2 text-center">
+          <PlaylistPlayIcon className="text-brand" style={{ fontSize: 40 }} />
+          <h3
+            id="new-playlist-title"
+            className="text-xl font-semibold tracking-tight"
+          >
+            Create playlist
+          </h3>
+        </div>
 
         <input
           type="text"
           placeholder="Playlist name"
+          aria-label="Playlist name"
           value={playlistName}
           onChange={(e) => setPlaylistName(e.target.value)}
-          className="w-full rounded-lg border-2 border-emerald-950 bg-emerald-50 text-emerald-950 px-3 py-2 mb-3 focus:outline-none focus:ring-2 focus:ring-emerald-950"
+          className={`w-full rounded-lg border border-border bg-background text-foreground placeholder:text-muted px-3 py-2 ${focusRing}`}
         />
 
-        <div className="flex items-center justify-center gap-2 mb-4">
-          <label className="text-emerald-950 font-freckle">Public</label>
+        <div className="flex items-center gap-2">
           <input
+            id="new-playlist-public"
             type="checkbox"
             checked={isPublic}
             onChange={(e) => setIsPublic(e.target.checked)}
-            className="w-5 h-5 accent-emerald-950"
+            className="w-4 h-4 accent-brand cursor-pointer"
           />
+          <label
+            htmlFor="new-playlist-public"
+            className="text-sm text-foreground cursor-pointer"
+          >
+            Make this playlist public
+          </label>
         </div>
 
-        <div className="flex justify-center gap-3">
-          <button
-            onClick={handleSubmit}
-            disabled={creating}
-            className="px-4 py-2 rounded-lg bg-emerald-950 text-emerald-50 hover:bg-emerald-900 transition flex items-center gap-2"
-          >
-            <AddIcon fontSize="small" /> {creating ? "Creating..." : "Done"}
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={handleSubmit}
+          disabled={creating}
+          className={`w-full px-4 py-2 rounded-lg bg-brand text-brand-foreground text-sm font-medium hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition flex items-center justify-center gap-2 ${focusRing}`}
+        >
+          <AddIcon fontSize="small" /> {creating ? "Creating..." : "Create"}
+        </button>
       </div>
     </div>
   );

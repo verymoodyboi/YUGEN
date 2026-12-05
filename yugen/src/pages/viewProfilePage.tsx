@@ -25,6 +25,16 @@ import AuthActionGuard from "../components/clickWrapper";
 import ContactInfoGuard from "../features/pokes/components/contactWrapper";
 import ReportButton from "../features/profile/components/ReportButton";
 
+// Shared look (tokens come from App.css)
+const FOCUS =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+const tabClass = (active: boolean) =>
+  `-mb-px border-b-2 px-1 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+    active
+      ? "border-brand text-foreground"
+      : "border-transparent text-muted hover:text-foreground"
+  }`;
+
 /**
  * Returns true once `active` has been true for `ms` milliseconds.
  * Resets whenever `active` goes back to false, so every new load
@@ -109,7 +119,7 @@ const AccProfile: React.FC = () => {
   if (loading)
     return (
       <>
-        <div className="flex items-center justify-center h-screen text-emerald-950 font-freckle">
+        <div className="flex items-center justify-center h-screen text-foreground">
           <Loading />
         </div>
       </>
@@ -118,7 +128,7 @@ const AccProfile: React.FC = () => {
   return (
     <>
       {/* No p-4 / min-h-screen here: <main> in AppLayout already provides padding */}
-      <div className="text-emerald-950 font-freckle flex flex-col gap-6">
+      <div className="text-foreground flex flex-col gap-6">
         {/* HEADER (overflow-x-hidden removed: it clipped button glow/hover scale) */}
         <div className="flex flex-col gap-3 w-full max-w-full">
           {/* Avatar + info row */}
@@ -126,12 +136,14 @@ const AccProfile: React.FC = () => {
             <img
               src={`https://pfps.try-yugen.com/${user.pfp_path}?t=${Date.now()}`}
               alt="pfp"
-              className="w-24 h-24 rounded-full border-4 border-emerald-950 object-cover flex-shrink-0"
+              className="w-24 h-24 rounded-full border border-border object-cover flex-shrink-0"
             />
             <div className="min-w-0">
-              <h1 className="text-3xl break-words">@{user?.username}</h1>
+              <h1 className="text-2xl font-semibold tracking-tight break-words">
+                @{user?.username}
+              </h1>
 
-              <p className="flex items-center gap-2 mt-1 text-emerald-900">
+              <p className="flex items-center gap-2 mt-1 text-muted">
                 <>
                   <Tooltip title="Films">
                     <FiVideo />
@@ -146,7 +158,7 @@ const AccProfile: React.FC = () => {
                   {user?.sub_count}
                 </>
               </p>
-              <p className="flex items-center gap-2">
+              <p className="flex items-center gap-2 text-muted">
                 <Tooltip title="Region">
                   <FiGlobe />
                 </Tooltip>
@@ -164,7 +176,7 @@ const AccProfile: React.FC = () => {
                 {user?.youtube && (
                   <Tooltip title="YouTube">
                     <FiYoutube
-                      className="cursor-pointer hover:scale-110"
+                      className="cursor-pointer text-muted hover:text-foreground transition-colors"
                       onClick={() => window.open(user.youtube, "_blank")}
                     />
                   </Tooltip>
@@ -172,7 +184,7 @@ const AccProfile: React.FC = () => {
                 {user?.instagram && (
                   <Tooltip title="Instagarm">
                     <FiInstagram
-                      className="cursor-pointer hover:scale-110"
+                      className="cursor-pointer text-muted hover:text-foreground transition-colors"
                       onClick={() => window.open(user.instagram, "_blank")}
                     />
                   </Tooltip>
@@ -180,7 +192,7 @@ const AccProfile: React.FC = () => {
                 {user?.linkedin && (
                   <Tooltip title="LinkedIn">
                     <FiLinkedin
-                      className="cursor-pointer hover:scale-110"
+                      className="cursor-pointer text-muted hover:text-foreground transition-colors"
                       onClick={() => window.open(user.linkedin, "_blank")}
                     />
                   </Tooltip>
@@ -188,12 +200,12 @@ const AccProfile: React.FC = () => {
               </div>
               {user?.bio && (
                 <div className="flex items-center gap-1 cursor-pointer">
-                  <p className="font-freckle text-emerald-950 text-sm truncate max-w-[50%]">
+                  <p className="text-muted text-sm truncate max-w-[50%]">
                     {user?.bio?.slice(0, 50)}...
                   </p>
 
                   <button
-                    className="font-freckle text-emerald-950 underline text-sm flex-shrink-0 "
+                    className="text-muted hover:text-foreground underline text-sm flex-shrink-0 cursor-pointer"
                     onClick={(e) => {
                       e.stopPropagation();
                       setTab("info");
@@ -212,10 +224,10 @@ const AccProfile: React.FC = () => {
             <AuthActionGuard>
               <button
                 onClick={handleSubscribe}
-                className={`px-3 sm:px-4 py-2 text-sm sm:text-base rounded-full border-2 font-bold transition hover:scale-105 flex items-center gap-2 ${
+                className={`px-4 py-2 text-sm font-medium rounded-md border transition-colors flex items-center gap-2 ${FOCUS} ${
                   isSubscribed
-                    ? "bg-emerald-950 text-emerald-50 border-emerald-950"
-                    : "bg-emerald-50 text-emerald-950 border-emerald-950"
+                    ? "bg-surface-2 text-foreground border-border hover:bg-border"
+                    : "bg-brand text-brand-foreground border-brand hover:bg-brand/90"
                 }`}
               >
                 {isSubscribed ? (
@@ -234,7 +246,7 @@ const AccProfile: React.FC = () => {
                 <AuthActionGuard>
                   <button
                     onClick={handleNotify}
-                    className="px-3 sm:px-4 py-2 rounded-full border-2 border-emerald-950 bg-emerald-50 text-emerald-950 font-bold hover:scale-105 transition"
+                    className={`px-3 py-2 rounded-md border border-border bg-background text-foreground hover:bg-surface-2 transition-colors ${FOCUS}`}
                   >
                     {isNotify ? <FiBell /> : <FiBellOff />}
                   </button>
@@ -283,21 +295,15 @@ const AccProfile: React.FC = () => {
                           break;
                       }
                     }}
-                    className={`
-            px-3 sm:px-4 py-2 text-sm sm:text-base rounded-full border-2 font-bold 
-            transition-all duration-200 
-            hover:scale-105 
-            flex items-center gap-2
-            ${
-              pokeStatus.status === "accepted"
-                ? "bg-emerald-100 text-emerald-900 border-emerald-700 shadow-[0_0_10px_rgba(16,185,129,0.25)]"
-                : pokeStatus.status === "received"
-                  ? "bg-yellow-50 text-emerald-900 border-yellow-400"
-                  : pokeStatus.status === "sent"
-                    ? "bg-emerald-50 text-emerald-900 border-emerald-400"
-                    : "bg-emerald-50 text-emerald-950 border-emerald-950 hover:bg-emerald-100"
-            }
-          `}
+                    className={`px-4 py-2 text-sm font-medium rounded-md border transition-colors flex items-center gap-2 ${FOCUS} ${
+                      pokeStatus.status === "accepted"
+                        ? "bg-brand-soft text-brand border-brand"
+                        : pokeStatus.status === "received"
+                          ? "bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-400/10 dark:text-amber-300 dark:border-amber-400/40"
+                          : pokeStatus.status === "sent"
+                            ? "bg-background text-brand border-brand/50 hover:bg-surface-2"
+                            : "bg-background text-foreground border-border hover:bg-surface-2"
+                    }`}
                   >
                     {pokeStatus.status === "none" && (
                       <>
@@ -336,13 +342,7 @@ const AccProfile: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setOpenContactModal(true)}
-                className="
-        px-3 sm:px-4 py-2 text-sm sm:text-base rounded-full border-2 border-emerald-950 
-        bg-emerald-100 text-emerald-950 font-bold
-        shadow-[0_0_10px_rgba(16,185,129,0.25)]
-        hover:scale-105 transition
-        flex items-center gap-2
-      "
+                className={`px-4 py-2 text-sm font-medium rounded-md bg-brand text-brand-foreground hover:bg-brand/90 transition-colors flex items-center gap-2 ${FOCUS}`}
               >
                 <Send size={16} />
                 Contact @{user.username}
@@ -352,24 +352,20 @@ const AccProfile: React.FC = () => {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-4 border-b-2 border-emerald-950 pb-2">
+        <div role="tablist" className="flex gap-6 border-b border-border">
           <button
             onClick={() => setTab("library")}
-            className={`px-4 py-2 rounded-t-md font-bold transition-transform hover:-translate-y-[1px] ${
-              tab === "library"
-                ? "bg-emerald-950 text-emerald-50"
-                : "bg-emerald-50 text-emerald-950 border-2 border-emerald-950"
-            }`}
+            role="tab"
+            aria-selected={tab === "library"}
+            className={tabClass(tab === "library")}
           >
             Library
           </button>
           <button
             onClick={() => setTab("info")}
-            className={`px-4 py-2 rounded-t-md font-bold transition-transform hover:-translate-y-[1px] ${
-              tab === "info"
-                ? "bg-emerald-950 text-emerald-50"
-                : "bg-emerald-50 text-emerald-950 border-2 border-emerald-950"
-            }`}
+            role="tab"
+            aria-selected={tab === "info"}
+            className={tabClass(tab === "info")}
           >
             Info
           </button>
@@ -380,7 +376,9 @@ const AccProfile: React.FC = () => {
           <div className="flex flex-col gap-6">
             {films.length > 0 ? (
               <div>
-                <h2 className="text-2xl mb-2">Films by @{user?.username}</h2>
+                <h2 className="text-xl font-semibold tracking-tight mb-3">
+                  Films by @{user?.username}
+                </h2>
 
                 <div
                   onScroll={handleScroll}
@@ -409,14 +407,14 @@ const AccProfile: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <p className="text-emerald-900">
-                {user?.username} hasn`t shared anything yet.
+              <p className="text-sm text-muted">
+                {user?.username} hasn’t shared anything yet.
               </p>
             )}
 
             {myPlaylists.length > 0 && (
               <div>
-                <h2 className="text-2xl mb-2">
+                <h2 className="text-xl font-semibold tracking-tight mb-3">
                   Playlists by @{user?.username}
                 </h2>
                 <div className="flex flex-wrap gap-4 justify-center">
@@ -434,7 +432,7 @@ const AccProfile: React.FC = () => {
                 <>
                   {userChallenges.length > 0 && (
                     <>
-                      <h2 className="text-2xl mb-2">Challenges</h2>
+                      <h2 className="text-xl font-semibold tracking-tight mb-3">Challenges</h2>
                       <div className="flex flex-col gap-3">
                         {userChallenges.map((ch: any) => (
                           <div
@@ -488,7 +486,9 @@ const AccProfile: React.FC = () => {
         {/* INFO TAB */}
         {tab === "info" && (
           <div ref={infoRef} className="flex flex-col gap-3 mt-4">
-            <h2 className="text-2xl mb-2">More Info</h2>
+            <h2 className="text-xl font-semibold tracking-tight mb-3">
+              More Info
+            </h2>
             <Tooltip title="Region">
               <FiGlobe />
             </Tooltip>{" "}
@@ -511,7 +511,7 @@ const AccProfile: React.FC = () => {
                 <SchoolIcon fontSize="small" /> {user.academic_status}
               </p>
             )} */}
-            <span className="opacity-80">Socials</span>
+            <span className="text-sm text-muted">Socials</span>
             <div className="flex items-center gap-3 justify-start max-w-full">
               {user?.youtube && (
                 <Tooltip title="YouTube">
@@ -519,7 +519,7 @@ const AccProfile: React.FC = () => {
                     href={user.youtube}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center gap-2 max-w-[280px] truncate"
+                    className="flex items-center gap-2 max-w-[280px] truncate text-brand hover:underline"
                   >
                     <FiYoutube />
                     <span className="truncate text-sm">{user.youtube}</span>
@@ -532,7 +532,7 @@ const AccProfile: React.FC = () => {
                     href={user.instagram}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center gap-2 max-w-[280px] truncate"
+                    className="flex items-center gap-2 max-w-[280px] truncate text-brand hover:underline"
                   >
                     <FiInstagram />
                     <span className="truncate text-sm">{user.instagram}</span>
@@ -545,7 +545,7 @@ const AccProfile: React.FC = () => {
                     href={user.linkedin}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center gap-2 max-w-[280px] truncate"
+                    className="flex items-center gap-2 max-w-[280px] truncate text-brand hover:underline"
                   >
                     <FiLinkedin />
                     <span className="truncate text-sm">{user.linkedin}</span>
@@ -554,43 +554,34 @@ const AccProfile: React.FC = () => {
               )}
             </div>
             {user?.bio && (
-              <p className="mt-2 border-t border-emerald-950 pt-2">
-                {user.bio}
-              </p>
+              <p className="mt-2 border-t border-border pt-2">{user.bio}</p>
             )}
           </div>
         )}
       </div>
       {openContactModal && user && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div
-            className="
-        w-[90%] max-w-md
-        p-6 border-2 border-emerald-950
-        rounded-lg bg-emerald-50 text-emerald-950
-        shadow-[4px_4px_0_0_#064e3b]
-        relative
-      "
-          >
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+          <div className="relative w-[90%] max-w-md p-6 rounded-xl border border-border bg-background text-foreground shadow-xl">
             {/* Close */}
             <button
+              aria-label="Close"
               onClick={() => setOpenContactModal(false)}
-              className="absolute top-3 right-3 text-emerald-950 hover:scale-110 transition"
+              className="absolute top-3 right-3 text-muted hover:text-foreground transition-colors"
             >
               ✕
             </button>
 
-            <h2 className="text-lg font-bold mb-3">
+            <h2 className="text-lg font-semibold tracking-tight mb-3">
               Contact @{user.username} now
             </h2>
 
-            <p className="text-sm mb-4 font-semibold text-emerald-800">
+            <p className="text-sm mb-4 text-muted">
               You’re matched — reach out and create something together.
             </p>
 
             <div className="space-y-3 text-sm">
               {user.contact_email && (
-                <div className="p-3 border border-emerald-900 rounded-md bg-white">
+                <div className="p-3 border border-border rounded-md bg-surface">
                   <span className="font-semibold">Email:</span>
                   <br />
                   {user.contact_email}
@@ -598,7 +589,7 @@ const AccProfile: React.FC = () => {
               )}
 
               {user.contact_number && (
-                <div className="p-3 border border-emerald-900 rounded-md bg-white">
+                <div className="p-3 border border-border rounded-md bg-surface">
                   <span className="font-semibold">Phone:</span>
                   <br />
                   {user.contact_number}

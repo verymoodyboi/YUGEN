@@ -16,19 +16,17 @@ const SubscriptionsPage: React.FC = () => {
   return (
     <>
       <div className="flex flex-col space-y-6">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between">
-          <h1 className="text-4xl font-bold border-b-4 border-emerald-950  pb-2">
-            Subscrptions
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1">
+          <h1 className="text-2xl font-semibold tracking-tight">
+            Subscriptions
           </h1>
-          <p className="text-sm text-emerald-900/70  mt-2 sm:mt-0">
-            Your favourite filmmakers
-          </p>
+          <p className="text-sm text-muted">Your favourite filmmakers</p>
         </div>
 
         {loading ? (
           <Loading />
         ) : subscriptions.length === 0 ? (
-          <p className="text-emerald-950">No subscriptions yet.</p>
+          <p className="text-sm text-muted">No subscriptions yet.</p>
         ) : (
           // Wrapping flex row, centered. Cards have a fixed width so the
           // number per row adapts to the screen, and every row (including

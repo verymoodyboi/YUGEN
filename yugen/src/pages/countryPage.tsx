@@ -109,7 +109,7 @@ const FeaturedSlide = memo(function FeaturedSlide({
         type="button"
         onClick={() => onWatch(film.film_uuid)}
         aria-label={`Watch ${film.film_title}`}
-        className="group relative block flex-shrink-0 h-[200px] aspect-[2/3] rounded-lg overflow-hidden border-2 border-emerald-950 shadow-md cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-950 focus-visible:ring-offset-2 focus-visible:ring-offset-emerald-50"
+        className="group relative block flex-shrink-0 h-[200px] aspect-[2/3] rounded-lg overflow-hidden border border-border cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         <img
           src={posterSrc}
@@ -125,8 +125,8 @@ const FeaturedSlide = memo(function FeaturedSlide({
           }}
           className="w-full h-full object-cover select-none"
         />
-        <span className="absolute inset-0 flex items-center justify-center bg-emerald-950/0 group-hover:bg-emerald-950/30 group-focus-visible:bg-emerald-950/30 transition-colors duration-300 motion-reduce:transition-none">
-          <span className="flex items-center justify-center w-12 h-12 rounded-full bg-emerald-50 border-2 border-emerald-950 text-emerald-950 opacity-0 scale-75 group-hover:opacity-100 group-hover:scale-100 group-focus-visible:opacity-100 group-focus-visible:scale-100 transition duration-300 motion-reduce:transition-none">
+        <span className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/30 group-focus-visible:bg-black/30 transition-colors duration-300 motion-reduce:transition-none">
+          <span className="flex items-center justify-center w-12 h-12 rounded-full bg-brand text-brand-foreground opacity-0 scale-75 group-hover:opacity-100 group-hover:scale-100 group-focus-visible:opacity-100 group-focus-visible:scale-100 transition duration-300 motion-reduce:transition-none">
             <FiPlay size={22} fill="currentColor" className="ml-0.5" />
           </span>
         </span>
@@ -134,18 +134,18 @@ const FeaturedSlide = memo(function FeaturedSlide({
 
       {/* Details */}
       <div className="flex flex-col min-w-0 flex-1 h-[200px] gap-1 sm:gap-2">
-        <h3 className="font-freckle text-base sm:text-xl leading-tight text-emerald-950 line-clamp-2 sm:line-clamp-1 sm:pr-28">
+        <h3 className="text-base sm:text-lg font-semibold tracking-tight leading-tight text-foreground line-clamp-2 sm:line-clamp-1 sm:pr-28">
           {film.film_title}
         </h3>
 
         {meta && (
-          <p className="text-xs sm:text-sm text-emerald-900/70 truncate sm:pr-28">
+          <p className="text-xs sm:text-sm text-muted truncate sm:pr-28">
             {meta}
           </p>
         )}
 
         {film.thesis && (
-          <p className="text-xs sm:text-sm leading-snug text-emerald-900 line-clamp-2">
+          <p className="text-xs sm:text-sm leading-snug text-foreground/80 line-clamp-2">
             {film.thesis}
           </p>
         )}
@@ -154,7 +154,7 @@ const FeaturedSlide = memo(function FeaturedSlide({
           <button
             type="button"
             onClick={() => onOpenProfile(uploader.username)}
-            className="mt-auto self-start max-w-full min-w-0 bg-white/90 px-3 py-2 sm:px-4 sm:py-3 rounded-xl shadow-md flex items-center gap-2 sm:gap-3 border border-emerald-900/10 cursor-pointer text-left"
+            className="mt-auto self-start max-w-full min-w-0 bg-background px-3 py-2 rounded-lg flex items-center gap-2 sm:gap-3 border border-border hover:bg-surface-2 transition-colors cursor-pointer text-left"
           >
             <img
               src={pfpSrc}
@@ -165,9 +165,9 @@ const FeaturedSlide = memo(function FeaturedSlide({
                 img.dataset.fallback = "1";
                 img.src = tempPFP;
               }}
-              className="w-10 h-10 sm:w-12 sm:h-12 flex-shrink-0 rounded-full object-cover border border-emerald-900/20"
+              className="w-10 h-10 sm:w-12 sm:h-12 flex-shrink-0 rounded-full object-cover border border-border"
             />
-            <div className="font-freckle text-base sm:text-lg text-emerald-950 truncate min-w-0 sm:max-w-[150px]">
+            <div className="text-sm sm:text-base font-medium text-foreground truncate min-w-0 sm:max-w-[150px]">
               @{uploader.username}
             </div>
           </button>
@@ -297,7 +297,7 @@ const FeaturedCarousel = memo(function FeaturedCarousel({
       ref={sectionRef}
       aria-roledescription="carousel"
       aria-label="Featured films"
-      className="relative border-b border-emerald-900/15 bg-emerald-50/40"
+      className="relative border-b border-border bg-surface"
       onPointerEnter={(e) => {
         if (e.pointerType === "mouse") pausedRef.current = true;
       }}
@@ -337,9 +337,7 @@ const FeaturedCarousel = memo(function FeaturedCarousel({
               type="button"
               onClick={handlePrev}
               aria-label="Previous film"
-              className="bg-white/90 border border-emerald-900/10
-                       w-10 h-10 rounded-full flex items-center justify-center
-                       text-emerald-900 hover:bg-white hover:scale-[1.05] active:scale-[0.95] transition-transform duration-150"
+              className="bg-background border border-border w-10 h-10 rounded-full flex items-center justify-center text-foreground hover:bg-surface-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               <FiChevronLeft />
             </button>
@@ -347,9 +345,7 @@ const FeaturedCarousel = memo(function FeaturedCarousel({
               type="button"
               onClick={handleNext}
               aria-label="Next film"
-              className="bg-white/90 border border-emerald-900/10
-                       w-10 h-10 rounded-full flex items-center justify-center
-                       text-emerald-900 hover:bg-white hover:scale-[1.05] active:scale-[0.95] transition-transform duration-150"
+              className="bg-background border border-border w-10 h-10 rounded-full flex items-center justify-center text-foreground hover:bg-surface-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               <FiChevronRight />
             </button>
@@ -371,9 +367,7 @@ const FeaturedCarousel = memo(function FeaturedCarousel({
               >
                 <span
                   className={`block h-1.5 rounded-full transition-all duration-300 ${
-                    i === index
-                      ? "w-5 bg-emerald-950"
-                      : "w-1.5 bg-emerald-900/30"
+                    i === index ? "w-5 bg-brand" : "w-1.5 bg-muted/40"
                   }`}
                 />
               </button>
@@ -450,17 +444,17 @@ const CountryPage = () => {
   return (
     <div className="min-h-screen bg-transparent">
       {/* Header */}
-      <div className="px-8 pt-6 pb-4 border-b border-emerald-900/15   bg-transparent z-10 backdrop-blur-sm">
-        <h1 className="font-freckle text-4xl tracking-tight text-emerald-950">
+      <div className="px-8 pt-6 pb-4 border-b border-border">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
           {selectedCountry || "Unknown"}
         </h1>
-        <div className="mt-2 flex gap-6 text-emerald-900/80 text-sm">
+        <div className="mt-2 flex gap-6 text-muted text-sm">
           <div className="flex items-center gap-2">
-            <FiFilm className="text-emerald-900" />
+            <FiFilm className="text-muted" />
             {countryStats?.film_count ?? 0} films
           </div>
           <div className="flex items-center gap-2">
-            <FiUser className="text-emerald-900" />
+            <FiUser className="text-muted" />
             {countryStats?.artist_count ?? 0} artists
           </div>
         </div>
@@ -470,18 +464,18 @@ const CountryPage = () => {
       {featuredFilms.length > 0 && <FeaturedCarousel films={featuredFilms} />}
 
       {/* Tabs */}
-      <div className="flex border-b border-emerald-900/15  z-10 bg-transparent backdrop-blur-sm">
+      <div role="tablist" className="flex border-b border-border">
         {TABS.map((t) => (
           <button
             key={t}
             onClick={() => setActiveTab(t)}
-            className={`flex-1 py-3 font-freckle text-lg transition-all
-              ${
-                activeTab === t
-                  ? "text-emerald-950 border-b-2 border-emerald-950"
-                  : "text-emerald-900/60 hover:text-emerald-900"
-              }
-              hover:scale-[1.03] active:scale-[0.97] duration-150`}
+            role="tab"
+            aria-selected={activeTab === t}
+            className={`flex-1 py-3 text-sm font-medium transition-colors -mb-px border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+              activeTab === t
+                ? "text-foreground border-brand"
+                : "text-muted border-transparent hover:text-foreground"
+            }`}
           >
             {t.charAt(0).toUpperCase() + t.slice(1)}
           </button>
@@ -491,7 +485,7 @@ const CountryPage = () => {
       {/* Content */}
       <div className="p-8 grid gap-8">
         {loading && (
-          <div className="text-center py-10 text-emerald-900">Loading…</div>
+          <div className="text-center py-10 text-sm text-muted">Loading…</div>
         )}
 
         {!loading &&
@@ -503,7 +497,7 @@ const CountryPage = () => {
               ))}
             </div>
           ) : (
-            <div className="text-center py-10 text-emerald-900">
+            <div className="text-center py-10 text-sm text-muted">
               No films available.
             </div>
           ))}
@@ -517,7 +511,7 @@ const CountryPage = () => {
               ))}
             </div>
           ) : (
-            <div className="text-center py-10 text-emerald-900">
+            <div className="text-center py-10 text-sm text-muted">
               No artists available.
             </div>
           ))}

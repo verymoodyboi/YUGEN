@@ -4,42 +4,104 @@ import { useToast } from "../../../components/toaster";
 import { api } from "../../../lib/api";
 import * as svc from "../services";
 
+// Read a { key: true } map from localStorage without ever throwing.
+const readStored = (key: string): Record<string, boolean> => {
+  try {
+    const raw = localStorage.getItem(key);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    localStorage.removeItem(key);
+    return {};
+  }
+};
+
+// The server may send voted ids as an object keyed by id, or as an array of
+// ids / rows. Handle both so we never mistake array indexes for ids.
+const voteIds = (votes: unknown): string[] => {
+  if (Array.isArray(votes)) {
+    return votes
+      .map((v: any) =>
+        v && typeof v === "object"
+          ? (v.thought_id ?? v.thoughtId ?? v.reply_id ?? v.replyId ?? v.id)
+          : v,
+      )
+      .filter((v) => v !== null && v !== undefined)
+      .map(String);
+  }
+  if (votes && typeof votes === "object") return Object.keys(votes);
+  return [];
+};
+
+// Add whatever the server reports as voted, then read our own votes straight
+// from the vote rows the payload carries.
+//
+// GET /thoughts/:filmId has no auth middleware on the server, so req.user is
+// undefined there and the upvotes/downvotes/upvoteReplies/downvoteReplies maps
+// always come back empty. The thought_votes / reply_votes rows are still
+// included for every thought, so we find our own row by user id instead.
+const mergeVotes = (
+  prev: Record<string, boolean>,
+  data: any,
+  userId?: string,
+) => {
+  const next = { ...prev };
+  const add = (votes: unknown, prefix: string) => {
+    for (const id of voteIds(votes)) next[`${prefix}-${id}`] = true;
+  };
+  add(data.upvotes, "thought-up");
+  add(data.downvotes, "thought-down");
+  add(data.upvoteReplies, "reply-up");
+  add(data.downvoteReplies, "reply-down");
+
+  if (userId) {
+    const mine = (rows: any) =>
+      Array.isArray(rows)
+        ? rows.find((v: any) => String(v?.user_id) === String(userId))
+        : undefined;
+
+    // Where the DB has our row, it wins over whatever was cached.
+    const mark = (row: any, base: string, id: unknown) => {
+      if (row?.vote_type === "up") {
+        next[`${base}-up-${id}`] = true;
+        next[`${base}-down-${id}`] = false;
+      } else if (row?.vote_type === "down") {
+        next[`${base}-down-${id}`] = true;
+        next[`${base}-up-${id}`] = false;
+      }
+    };
+
+    for (const t of data.thoughts ?? []) {
+      mark(mine(t.thought_votes), "thought", t.id);
+      for (const r of t.replies ?? []) {
+        mark(mine(r.reply_votes), "reply", r.id);
+      }
+    }
+  }
+
+  return next;
+};
+
 export const useThoughts = (filmId: number, refreshKey?: number) => {
     const toast = useToast();
 
   const { getAccessToken, userInfo } = useAuth();
+  const userId = userInfo?.auth_id;
   const [thoughts, setThoughts] = useState<any[]>([]);
-  const [activeIcon, setActiveIcon] = useState<{ [key: string]: boolean }>({});
-  const [flaggedItems, setFlaggedItems] = useState<{ [key: string]: boolean }>({});
-
-  // --- Load votes from localStorage ---
-  useEffect(() => {
-    const saved = localStorage.getItem("thoughtVotes");
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        setActiveIcon(parsed);
-      } catch {
-        localStorage.removeItem("thoughtVotes");
-      }
-    }
-  }, []);
+  // Start from what is cached so highlights are there on the very first render.
+  // (Loading in an effect raced the save effect below: the save wrote `{}` over
+  // the stored votes, and under React StrictMode the second effect pass then
+  // read that `{}` back, so highlights vanished on every reload.)
+  const [activeIcon, setActiveIcon] = useState<{ [key: string]: boolean }>(() =>
+    readStored("thoughtVotes"),
+  );
+  const [flaggedItems, setFlaggedItems] = useState<{ [key: string]: boolean }>(
+    () => readStored("thoughtFlags"),
+  );
 
   useEffect(() => {
     localStorage.setItem("thoughtVotes", JSON.stringify(activeIcon));
   }, [activeIcon]);
-
-  // --- Restore flagged items ---
-  useEffect(() => {
-    const savedFlags = localStorage.getItem("thoughtFlags");
-    if (savedFlags) {
-      try {
-        setFlaggedItems(JSON.parse(savedFlags));
-      } catch {
-        localStorage.removeItem("thoughtFlags");
-      }
-    }
-  }, []);
 
   useEffect(() => {
     localStorage.setItem("thoughtFlags", JSON.stringify(flaggedItems));
@@ -66,31 +128,14 @@ export const useThoughts = (filmId: number, refreshKey?: number) => {
 
       setThoughts(fetchedThoughts);
 
-      // ✅ Build the activeIcon map
-      const updated: { [key: string]: boolean } = {};
-      const applyVotes = (votes: any, prefix: string) => {
-        if (votes && typeof votes === "object") {
-          for (const id of Object.keys(votes)) {
-            updated[`${prefix}-${id}`] = true;
-          }
-        }
-      };
-
-      applyVotes(data.upvotes, "thought-up");
-      applyVotes(data.downvotes, "thought-down");
-      applyVotes(data.upvoteReplies, "reply-up");
-      applyVotes(data.downvoteReplies, "reply-down");
-
-      setActiveIcon((prev) => {
-        const merged = { ...prev, ...updated };
-        localStorage.setItem("thoughtVotes", JSON.stringify(merged));
-        return merged;
-      });
+      // ✅ Highlights: cached ones + what the server / vote rows say we voted on
+      setActiveIcon((prev) => mergeVotes(prev, data, userId));
     } catch (error) {
       console.error("Error fetching thoughts:", error);
       toast.error("Failed to load thoughts");
     }
-  }, [filmId, getAccessToken, flaggedItems]);
+    // userId: refetch once auth resolves after a reload
+  }, [filmId, getAccessToken, flaggedItems, userId]);
 
   useEffect(() => {
     fetchThoughts();

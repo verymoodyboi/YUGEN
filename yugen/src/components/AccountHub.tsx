@@ -45,7 +45,7 @@ function AccHub() {
   const [isHover, setIsHover] = useState(false);
 
   return (
-    <div className="absolute top-2 right-5 flex items-center justify-between h-[60px] w-35 rounded-full border-3 border-solid border-emerald-950/100 bg-emerald-50  backdrop-blur-md p-2 gap-0.5">
+    <div className="absolute top-2 right-5 flex items-center justify-between h-[60px] w-35 rounded-full border border-border bg-surface p-2 gap-0.5">
       <Tooltip title="Upload">
         <AuthActionGuard>
           <img
@@ -53,7 +53,7 @@ function AccHub() {
             onClick={() => navigate("/UploadFilmPage")}
             onMouseEnter={() => setIsHover(true)}
             onMouseLeave={() => setIsHover(false)}
-            className="h-[60px] w-auto cursor-pointer rounded-lg transition-transform duration-300 ease-in-out "
+            className="h-[60px] w-auto cursor-pointer rounded-lg"
             alt="upload_button"
           />
         </AuthActionGuard>
@@ -68,17 +68,17 @@ function AccHub() {
         }}
         alt="avatar"
         onClick={toggleMenu}
-        className="h-[50px] w-auto rounded-full cursor-pointer border-2 border-emerald-950  transition-transform duration-300 ease-in-out hover:scale-105"
+        className="h-[50px] w-auto rounded-full cursor-pointer border border-border transition-opacity duration-200 hover:opacity-90"
       />
 
       {menuOpen &&
         createPortal(
           <div
             ref={menuRef}
-            className="fixed top-16 right-5 z-[999999] bg-emerald-50 border border-emerald-950 rounded-xl shadow-lg w-40 py-2 flex flex-col"
+            className="fixed top-16 right-5 z-[999999] bg-surface text-foreground border border-border rounded-lg shadow-lg w-40 p-1 flex flex-col"
           >
             <button
-              className="flex items-center gap-2 px-4 py-2 text-emerald-950  hover:bg-emerald-100  rounded-lg"
+              className="flex items-center gap-2 px-3 py-2 text-sm text-left text-foreground hover:bg-surface-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               onClick={() => {
                 navigate("/profile");
                 setMenuOpen(false);
@@ -88,7 +88,7 @@ function AccHub() {
               Profile
             </button>
             <button
-              className="flex items-center gap-2 px-4 py-2 text-emerald-950  hover:bg-emerald-100 rounded-lg"
+              className="flex items-center gap-2 px-3 py-2 text-sm text-left text-foreground hover:bg-surface-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               onClick={() => {
                 navigate("/settings");
                 setMenuOpen(false);
@@ -99,7 +99,7 @@ function AccHub() {
             </button>
             {userInfo?.username ? (
               <button
-                className="flex items-center gap-2 px-4 py-2 text-emerald-950  hover:bg-emerald-100 rounded-lg"
+                className="flex items-center gap-2 px-3 py-2 text-sm text-left text-foreground hover:bg-surface-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 onClick={() => {
                   setMenuOpen(false);
                   logOut();
@@ -110,7 +110,7 @@ function AccHub() {
               </button>
             ) : (
               <button
-                className="flex items-center gap-2 px-4 py-2 text-emerald-950  hover:bg-emerald-100 rounded-lg"
+                className="flex items-center gap-2 px-3 py-2 text-sm text-left text-foreground hover:bg-surface-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 onClick={() => {
                   navigate("/login");
                 }}

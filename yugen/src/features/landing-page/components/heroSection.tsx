@@ -1,8 +1,15 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTheme } from "../../../contexts/ThemeContext";
+
+// Logo variants: the dark logo reads on light backgrounds, the light one on dark.
+const LOGO_DARK = "https://assets.try-yugen.com/yugen_logo_dark.svg";
+const LOGO_LIGHT = "https://assets.try-yugen.com/yugen_logo_light.svg";
+
 const HeroSection: React.FC = () => {
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const navigate = useNavigate();
+  const { resolvedTheme } = useTheme();
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const { clientX, clientY, currentTarget } = e;
@@ -116,7 +123,7 @@ const HeroSection: React.FC = () => {
           }}
         >
           <img
-            src="https://assets.try-yugen.com/yugen_logo_dark.svg"
+            src={resolvedTheme === "dark" ? LOGO_LIGHT : LOGO_DARK}
             alt="floating icon"
             className="min-w-[100px] min-h-[100px] object-contain "
           />
@@ -135,15 +142,15 @@ const HeroSection: React.FC = () => {
         </div>
 
         <div className="mt-10 ml-10 mr-10 text-center">
-          <p className="text-3xl font-freckle text-emerald-950 tracking-tight">
+          <p className="text-3xl font-freckle text-foreground tracking-tight">
             Don’t consume, but{" "}
-            <span className="text-3xl title text-emerald-700">CURATE.</span>{" "}
-            Don’t generate, but{" "}
-            <span className="text-3xl title text-emerald-700">CREATE.</span>
+            <span className="text-3xl title text-brand">CURATE.</span> Don’t
+            generate, but{" "}
+            <span className="text-3xl title text-brand">CREATE.</span>
           </p>
         </div>
 
-        <p className="m-3 text-emerald-950/70 text-lg italic text-center">
+        <p className="m-3 text-muted text-lg italic text-center">
           Discover unique stories told by filmmakers around the world, and share
           your stories with the world.
         </p>
@@ -151,8 +158,8 @@ const HeroSection: React.FC = () => {
         <div className="m-6 flex space-x-4">
           <button
             onClick={() => navigate("/login")}
-            className="px-20 py-3 border-2 border-emerald-950 rounded-xl 
-                     bg-emerald-950 text-emerald-50 hover:bg-emerald-900 
+            className="px-20 py-3 border-2 border-brand rounded-xl 
+                     bg-brand text-brand-foreground hover:opacity-90 
                      hover:scale-105 transition font-semibold"
           >
             Start Exploring

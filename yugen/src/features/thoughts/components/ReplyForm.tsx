@@ -7,6 +7,9 @@ interface TargetReply {
   onSubmitSuccess?: () => void;
 }
 
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
 const ReplyForm: React.FC<TargetReply> = ({
   comment_id,
   commentor,
@@ -34,37 +37,38 @@ const ReplyForm: React.FC<TargetReply> = ({
     e.preventDefault();
     if (!comment.trim()) return;
     setIsSubmitting(true);
-    await submitReply(comment_id, comment);
-    setIsSubmitting(false);
-    setComment("");
+    try {
+      await submitReply(comment_id, comment);
+      setComment("");
+    } finally {
+      // Always re-enable the button, even if the request throws
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <div ref={formRef} className="w-full max-w-xl mx-auto">
       <form
         onSubmit={handleSubmit}
-        className="flex flex-col gap-4 p-6 rounded-2xl border-4 border-emerald-950 bg-emerald-50 shadow-[6px_6px_0_#064e3b]"
+        className="flex flex-col gap-4 p-6 rounded-xl border border-border bg-background text-foreground shadow-2xl"
       >
-        <p className="font-freckle text-emerald-950 text-lg">
-          Reply to <span className="font-bold">@{commentor}</span>
-        </p>
+        <label htmlFor="reply-comment" className="text-base">
+          Reply to <span className="font-semibold">@{commentor}</span>
+        </label>
 
         <textarea
+          id="reply-comment"
           name="Comment"
           placeholder={`@${commentor} `}
           value={comment}
           onChange={(e) => setComment(e.target.value)}
-          className="w-full min-h-[80px] p-2 text-emerald-950 border-2 border-emerald-950 rounded-lg bg-emerald-50 font-freckle focus:outline-none focus:ring-2 focus:ring-emerald-950 resize-y"
+          className={`w-full min-h-[80px] px-3 py-2 text-sm rounded-lg border border-border bg-background text-foreground placeholder:text-muted resize-y ${focusRing}`}
         />
 
         <button
           type="submit"
           disabled={isSubmitting}
-          className={`px-4 py-2 rounded-lg border-2 border-emerald-950 font-freckle transition-transform duration-200 ease-in-out ${
-            isSubmitting
-              ? "bg-gray-400 text-gray-100 cursor-not-allowed"
-              : "bg-emerald-950 text-emerald-50 hover:scale-105"
-          }`}
+          className={`px-4 py-2 rounded-lg bg-brand text-brand-foreground text-sm font-medium hover:opacity-90 transition disabled:opacity-50 disabled:cursor-not-allowed ${focusRing}`}
         >
           {isSubmitting ? "Submitting..." : "Submit"}
         </button>

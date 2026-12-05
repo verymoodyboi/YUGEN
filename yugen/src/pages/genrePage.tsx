@@ -39,9 +39,9 @@ const GenrePage: React.FC = () => {
 
   return (
     <>
-      <div className="flex flex-col space-y-10 text-emerald-950 ">
+      <div className="flex flex-col space-y-10 text-foreground">
         {/* === HERO SECTION === */}
-        <div className=" w-full rounded-3xl  overflow-hidden border border-emerald-950/30 shadow-lg bg-emerald-950 ">
+        <div className=" w-full rounded-xl overflow-hidden border border-border bg-zinc-950">
           {/* Background Poster (faded) */}
           {mainPoster && (
             <>
@@ -49,14 +49,14 @@ const GenrePage: React.FC = () => {
                 className=" inset-0 bg-cover bg-center opacity-70"
                 style={{ backgroundImage: `url(${mainPoster})` }}
               />
-              <div className=" inset-0 bg-gradient-to-r from-emerald-950/80 via-emerald-950/50 to-transparent" />
+              <div className=" inset-0 bg-gradient-to-r from-zinc-950/80 via-zinc-950/50 to-transparent" />
             </>
           )}
 
           {/* Foreground Content */}
           <div className="relative z-10 flex flex-col md:flex-row items-center md:items-start gap-6 p-6 md:p-10">
             {/* === Left Main Poster (with hover overlay) === */}
-            <div className="relative w-[240px] aspect-[2/3] rounded-xl overflow-hidden border-2 border-emerald-950 shadow-md flex-shrink-0 group cursor-pointer bg-emerald-950">
+            <div className="relative w-[240px] aspect-[2/3] rounded-xl overflow-hidden border border-white/10 flex-shrink-0 group cursor-pointer bg-black">
               {mainPoster && (
                 <>
                   <img
@@ -66,11 +66,11 @@ const GenrePage: React.FC = () => {
                   />
 
                   {/* Hover Overlay */}
-                  <div className="absolute inset-0 bg-emerald-950/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-3">
-                    <h4 className="text-emerald-50 text-sm font-freckle truncate">
+                  <div className="absolute inset-0 bg-black/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-3">
+                    <h4 className="text-white text-sm font-medium truncate">
                       {topFilm?.film_title || "Untitled"}
                     </h4>
-                    <div className="flex items-center justify-between text-emerald-100 text-xs mt-1">
+                    <div className="flex items-center justify-between text-white/80 text-xs mt-1">
                       <span className="flex items-center gap-1">
                         <FiStar className="text-yellow-400" />{" "}
                         {topFilm?.avg_rating ?? "—"}
@@ -85,11 +85,11 @@ const GenrePage: React.FC = () => {
             </div>
 
             {/* === Genre Info Right === */}
-            <div className="flex flex-col justify-center gap-4 max-w-3xl text-emerald-50 drop-shadow-lg">
-              <h1 className="text-4xl md:text-5xl font-freckle font-bold tracking-wide">
+            <div className="flex flex-col justify-center gap-4 max-w-3xl text-white">
+              <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">
                 {genreName}
               </h1>
-              <p className="text-sm md:text-base text-emerald-100/90 leading-relaxed">
+              <p className="text-sm md:text-base text-white/80 leading-relaxed">
                 {genreInfo?.overview ||
                   "Explore captivating stories and unforgettable moments in this genre."}
               </p>
@@ -99,14 +99,14 @@ const GenrePage: React.FC = () => {
 
         {/* === FILMS GRID === */}
         <section className="flex flex-col space-y-4">
-          <h2 className="font-freckle text-2xl border-b-4 border-emerald-950 pb-1">
+          <h2 className="text-xl font-semibold tracking-tight">
             Top {genreName} Films
           </h2>
 
           {loading && films.length === 0 && <Loading />}
 
           {!loading && films.length === 0 && (
-            <p className="text-emerald-950 ">No films found in this genre.</p>
+            <p className="text-sm text-muted">No films found in this genre.</p>
           )}
 
           {/* Film Grid */}
@@ -117,8 +117,8 @@ const GenrePage: React.FC = () => {
           </div>
 
           {hasMore && (
-            <div className="text-center py-4 text-emerald-950 animate-pulse">
-              Thats it for now!
+            <div className="text-center py-4 text-sm text-muted animate-pulse">
+              That’s it for now!
             </div>
           )}
         </section>
